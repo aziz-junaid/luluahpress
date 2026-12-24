@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المستندات الموحد - شركة لؤلؤة الطباعة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- html2canvas for high-res image export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- QRCode.js for offline/client-side QR generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --brand-primary: #0a364c;
+            --brand-primary-light: #f0f6f9;
+            --brand-accent: #00a0dc;
+            --border-subtle: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+        }
+
+        .arabic-text {
+            font-family: 'Cairo', 'Tajawal', sans-serif !important;
+            letter-spacing: 0 !important;
+            direction: rtl !important;
+        }
+
+        /* A4 Paper Container */
+        .a4-container-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            padding: 12px 0 32px;
+        }
+
+        #quotation-scaler {
+            transform-origin: top center;
+            transition: transform 0.15s ease-out;
+        }
+
+        #quotation-paper {
+            width: 794px;
+            min-height: 1123px;
+            background-color: #ffffff;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(10, 54, 76, 0.10);
+            padding: 36px 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            color: #0f172a;
+        }
+
+        /* Modern Minimalist Table */
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .modern-table thead th {
+            background-color: #0a364c;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 12px;
+            text-align: right;
+            border: none;
+        }
+
+        .modern-table thead th:first-child {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        .modern-table thead th:last-child {
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+        }
+
+        .modern-table tbody td {
+            padding: 11px 12px;
+            font-size: 12.5px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+            color: #1e293b;
+        }
+
+        .modern-table tbody tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        .modern-table tbody tr:last-child td {
+            border-bottom: 2px solid #cbd5e1;
+        }
+
+        /* Draggable Official Stamp */
+        .official-stamp {
+            position: absolute;
+            width: 185px;
+            z-index: 25;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            transform-origin: center center;
+        }
+
+        .official-stamp:active { cursor: grabbing; }
+
+        .official-stamp img {
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        /* Draggable & Resizable Design/Sample Images */
+        .design-img-box {
+            position: absolute;
+            z-index: 20;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            border: 1.5px dashed #94a3b8;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .design-img-box:active { cursor: grabbing; }
+
+        .design-img-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+            border-radius: 4px;
+        }
+
+        .design-resize-handle {
+            position: absolute;
+            left: -8px;
+            bottom: -8px;
+            width: 18px;
+            height: 18px;
+            background: #0a364c;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            cursor: nesw-resize;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            z-index: 30;
+            touch-action: none;
+        }
+
+        .design-delete-handle {
+            position: absolute;
+            right: -8px;
+            top: -8px;
+            width: 18px;
+            height: 18px;
+            background: #dc2626;
+            color: #ffffff;
+            border: 1.5px solid #ffffff;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 14px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            z-index: 30;
+        }
+
+        .exporting .design-img-box {
+            border-color: transparent !important;
+            background: transparent !important;
+        }
+
+        .exporting .design-resize-handle,
+        .exporting .design-delete-handle {
+            display: none !important;
+        }
+
+        /* Status Watermark */
+        #out-watermark {
+            position: absolute;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-24deg);
+            font-size: 72px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 5;
+            white-space: nowrap;
+            border: 6px solid currentColor;
+            padding: 8px 34px;
+            border-radius: 16px;
+            display: none;
+        }
+
+        /* QR Boxes inside footer */
+        .qr-box canvas, .qr-box img {
+            width: 56px !important;
+            height: 56px !important;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: #fff !important; }
+            .no-print { display: none !important; }
+            .a4-container-wrapper { padding: 0 !important; margin: 0 !important; height: auto !important; }
+            #quotation-scaler { transform: none !important; }
+            #quotation-paper {
+                box-shadow: none !important;
+                width: 100% !important;
+                min-height: 100vh !important;
+                padding: 10mm 12mm !important;
+            }
+            .design-img-box { border-color: transparent !important; background: transparent !important; }
+            .design-resize-handle, .design-delete-handle { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 xl:pb-0">
+
+    <!-- Top Application Bar -->
+    <header class="no-print bg-[#0a364c] text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center border border-white/20">
+                    <svg class="w-5 h-5 text-[#00a0dc]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold leading-tight">نظام المستندات الموحد — لؤلؤة الطباعة</h1>
+                    <p class="text-[11px] text-white/75">عرض سعر · فاتورة · أمر شراء · أمر تشغيل · سند تسليم</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="shareImageToWhatsApp()" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.2-4.96-4.39-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.9 2.16.07.14.12.31.02.51-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+                    <span>مشاركة واتساب</span>
+                </button>
+                <button type="button" onclick="shareDataTxt()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">مشاركة TXT</button>
+                <button type="button" onclick="downloadAsImage('jpeg')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>JPEG</span>
+                </button>
+                <button type="button" onclick="downloadAsImage('webp')" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">WebP</button>
+                <button type="button" onclick="downloadAsImage('png')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-2 rounded-xl border border-white/20 transition">PNG</button>
+                <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-2 rounded-xl border border-white/20 transition">طباعة / PDF</button>
+                <button type="button" onclick="exportDataAsTxt()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">تصدير TXT</button>
+                <button type="button" onclick="openImportModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">استيراد TXT</button>
+                <button type="button" onclick="openHistoryModal()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition">السجل / القاعدة</button>
+                <button type="button" onclick="clearDraft()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition">جديد</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- Control Sidebar -->
+        <aside id="editor-panel" class="no-print xl:col-span-4 space-y-3">
+
+            <!-- Document Type Switcher -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-[#0a364c]">نوع المستند</span>
+                    <button type="button" onclick="openWorkflowModal()" class="text-[11px] font-bold text-[#00a0dc] hover:underline">تحويل سريع إلى ⟵</button>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-3 gap-1.5" id="doc-type-buttons">
+                    <button type="button" data-type="quotation" onclick="switchDocType('quotation')" class="doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition">عرض سعر</button>
+                    <button type="button" data-type="invoice" onclick="switchDocType('invoice')" class="doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition">فاتورة ضريبية</button>
+                    <button type="button" data-type="po" onclick="switchDocType('po')" class="doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition">أمر شراء</button>
+                    <button type="button" data-type="job_order" onclick="switchDocType('job_order')" class="doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition">أمر تشغيل</button>
+                    <button type="button" data-type="delivery_note" onclick="switchDocType('delivery_note')" class="doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition">سند تسليم</button>
+                </div>
+            </div>
+
+            <!-- Section Tabs -->
+            <nav class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1.5 grid grid-cols-4 gap-1 sticky top-[68px] z-30">
+                <button type="button" onclick="scrollToSection('sec-basic', this)" class="nav-tab bg-[#0a364c] text-white text-[11px] font-bold py-2 rounded-xl transition">البيانات</button>
+                <button type="button" onclick="scrollToSection('sec-items', this)" class="nav-tab text-slate-600 hover:bg-slate-100 text-[11px] font-bold py-2 rounded-xl transition">البنود</button>
+                <button type="button" onclick="scrollToSection('sec-stamp', this)" class="nav-tab text-slate-600 hover:bg-slate-100 text-[11px] font-bold py-2 rounded-xl transition">الختم</button>
+                <button type="button" onclick="scrollToSection('sec-terms', this)" class="nav-tab text-slate-600 hover:bg-slate-100 text-[11px] font-bold py-2 rounded-xl transition">الشروط</button>
+            </nav>
+
+            <!-- 1. Basic & Extra Fields -->
+            <section id="sec-basic" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 scroll-mt-32">
+                <h2 class="text-sm font-extrabold text-[#0a364c] flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <span class="w-2 h-2 rounded-full bg-[#00a0dc]"></span>
+                    البيانات الأساسية
+                </h2>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ (Date)</label>
+                        <input type="text" id="input-date" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0a364c]/25" placeholder="2026/12/23">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">رقم المستند</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="input-quote-no" class="w-full text-xs border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#0a364c]/25" placeholder="Q-261223-1400">
+                            <button type="button" onclick="generateDocNo()" class="shrink-0 bg-[#0a364c] hover:bg-[#0e4a67] text-white text-xs font-bold px-2.5 py-2 rounded-xl transition">توليد</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label id="label-customer" class="block text-xs font-bold text-slate-600 mb-1">اسم العميل (Customer)</label>
+                        <input type="text" id="input-customer" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0a364c]/25" placeholder="مثال: شركة / مؤسسة ...">
+                    </div>
+                    <div>
+                        <label id="label-customer-phone" class="block text-xs font-bold text-slate-600 mb-1">جوال العميل (واتساب)</label>
+                        <input type="text" id="input-customer-phone" dir="ltr" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0a364c]/25" placeholder="05XXXXXXXX">
+                    </div>
+                </div>
+
+                <!-- Dynamic Type-Specific Fields -->
+                <div id="extra-fields-wrap" class="space-y-2.5 pt-2 border-t border-slate-100 hidden">
+                    <div id="wrap-reference-no" class="hidden">
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">رقم المرجع (عرض سعر / أمر شراء / تشغيل)</label>
+                        <input type="text" id="input-reference-no" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" placeholder="مثال: Q-261223-1222">
+                    </div>
+                    <div id="wrap-tax-no" class="hidden">
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">الرقم الضريبي للعميل (اختياري)</label>
+                        <input type="text" id="input-customer-tax-no" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" placeholder="3XXXXXXXXXXXXX3">
+                    </div>
+                    <div id="wrap-delivery-date" class="hidden">
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">تاريخ التسليم المطلوب</label>
+                        <input type="text" id="input-delivery-date" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" placeholder="2026/12/28">
+                    </div>
+                    <div id="wrap-specs" class="hidden">
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">مواصفات فنية (خامة / ورق / سلوفان / تشطيب)</label>
+                        <textarea id="input-specs" rows="2" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" placeholder="مثال: كوشيه 300 جم + سلوفان مطفي وجهين"></textarea>
+                    </div>
+                    <div id="wrap-shipping" class="hidden space-y-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">عنوان التوصيل / المدينة</label>
+                            <input type="text" id="input-shipping-address" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم المستلم</label>
+                                <input type="text" id="input-receiver-name" class="w-full text-xs border border-slate-300 rounded-xl px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">جوال المستلم</label>
+                                <input type="text" id="input-receiver-phone" class="w-full text-xs border border-slate-300 rounded-xl px-2.5 py-1.5" dir="ltr">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">شركة الشحن / السائق</label>
+                                <input type="text" id="input-driver" class="w-full text-xs border border-slate-300 rounded-xl px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">عدد الكراتين / الطرود</label>
+                                <input type="text" id="input-packages" class="w-full text-xs border border-slate-300 rounded-xl px-2.5 py-1.5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Display Toggles -->
+                <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-700">إخفاء الأسعار والمبالغ (توسيع عمود الوصف)</span>
+                        <input type="checkbox" id="toggle-hide-prices" class="w-4 h-4 accent-[#0a364c]">
+                    </label>
+                    <label id="wrap-vat-inclusive" class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 cursor-pointer">
+                        <span class="text-xs font-bold text-amber-900">الأسعار شاملة ضريبة القيمة المضافة (15%)</span>
+                        <input type="checkbox" id="toggle-vat-inclusive" class="w-4 h-4 accent-[#0a364c]">
+                    </label>
+                    <label class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-700">إظهار بيانات الحساب البنكي في التذييل</span>
+                        <input type="checkbox" id="toggle-show-bank" class="w-4 h-4 accent-[#0a364c]">
+                    </label>
+                </div>
+
+                <!-- Watermark Selector -->
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">علامة مائية للحالة (اختياري)</label>
+                    <select id="input-watermark" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                        <option value="">بدون علامة مائية</option>
+                        <option value="مسودة">مسودة — DRAFT</option>
+                        <option value="تم التعميد">تم التعميد — APPROVED</option>
+                        <option value="عاجل">عاجل — URGENT</option>
+                        <option value="ملغي">ملغي — CANCELLED</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 2. Items Card -->
+            <section id="sec-items" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 scroll-mt-32">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                    <h2 class="text-sm font-extrabold text-[#0a364c] flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#00a0dc]"></span>
+                        البنود
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openPresetsModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">قوالب جاهزة</button>
+                        <button type="button" onclick="addItemRow()" class="bg-[#0a364c] hover:bg-[#0e4a67] text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">+ إضافة بند</button>
+                    </div>
+                </div>
+                <div id="items-editor-list" class="space-y-3"></div>
+            </section>
+
+            <!-- 3. Stamp Card -->
+            <section id="sec-stamp" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 scroll-mt-32">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h2 class="text-sm font-extrabold text-[#0a364c] flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#00a0dc]"></span>
+                        الختم الرسمي (اختياري)
+                    </h2>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer">
+                        <input type="checkbox" id="toggle-stamp" class="w-4 h-4 accent-[#0a364c]" checked>
+                        <span>إظهار</span>
+                    </label>
+                </div>
+
+                <p id="stamp-helper-text" class="text-[11px] text-slate-500 leading-relaxed">
+                    ارفع ملف ختم بصيغة PNG أو JPG أو WebP لإضافته وتفريغ خلفيته البيضاء تلقائياً. يمكنك سحبه وتحريكه في الصفحة فقط.
+                </p>
+
+                <div class="flex items-center gap-2">
+                    <input type="file" id="input-stamp-file" accept="image/png,image/jpeg,image/webp" class="block w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0a364c] file:text-white hover:file:bg-[#0e4a67] cursor-pointer">
+                    <button type="button" id="btn-reset-stamp" onclick="clearUploadedStamp()" class="hidden shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">إزالة</button>
+                </div>
+            </section>
+
+            <!-- 3b. Design / Sample Images Card -->
+            <section id="sec-designs" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 scroll-mt-32">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h2 class="text-sm font-extrabold text-[#0a364c] flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#00a0dc]"></span>
+                        صور التصاميم / العينات
+                    </h2>
+                    <button type="button" id="btn-clear-designs" onclick="clearAllDesignImages()" class="hidden text-rose-600 hover:bg-rose-50 text-xs font-bold px-2 py-1 rounded-lg transition">حذف الكل</button>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    أضف صورة أو أكثر للتصاميم أو العينات لوضعها في الأماكن الفارغة على الفاتورة. اسحب الصورة لتحريكها، واسحب النقطة الزرقاء أسفلها لتكبيرها أو تصغيرها بيدك.
+                </p>
+                <input type="file" id="input-design-files" accept="image/png,image/jpeg,image/webp" multiple class="block w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#00a0dc] file:text-white hover:file:bg-[#0284c7] cursor-pointer">
+                <div id="design-images-count" class="text-[11px] font-bold text-slate-500 hidden"></div>
+            </section>
+
+            <!-- 4. Terms, WhatsApp & Signatures -->
+            <section id="sec-terms" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 scroll-mt-32">
+                <h2 class="text-sm font-extrabold text-[#0a364c] flex items-center gap-2 border-b border-slate-100 pb-2">
+                    <span class="w-2 h-2 rounded-full bg-[#00a0dc]"></span>
+                    الشروط والتواصل والتوقيع
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">الشروط والملاحظات</label>
+                    <textarea id="input-terms" rows="3" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0a364c]/25"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="label-sales" class="block text-xs font-bold text-slate-600 mb-1">مسؤول المبيعات</label>
+                        <input type="text" id="input-sales" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2" placeholder="الاسم">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">رقم الواتساب (للموظف)</label>
+                        <input type="text" id="input-whatsapp" dir="ltr" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2" placeholder="0510968373">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="label-sign" class="block text-xs font-bold text-slate-600 mb-1">التوقيع / الاعتماد</label>
+                    <input type="text" id="input-sign" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2" placeholder="اختياري">
+                </div>
+            </section>
+        </aside>
+
+        <!-- Live Modern A4 Preview -->
+        <section id="preview-panel" class="xl:col-span-8 w-full flex flex-col items-center">
+            <div class="no-print w-full bg-white border border-slate-200 rounded-2xl shadow-sm px-3 py-2 mb-2 flex items-center justify-between text-xs">
+                <span class="font-bold text-[#0a364c]">معاينة حية — قالب مودرن قياسي (A4)</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="adjustZoom(-0.1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">−</button>
+                    <button type="button" onclick="resetZoomFit()" id="preview-scale-badge" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg px-2.5 py-1 text-[11px]">تلقائي</button>
+                    <button type="button" onclick="adjustZoom(0.1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                </div>
+            </div>
+
+            <div id="a4-wrapper" class="a4-container-wrapper">
+                <div id="quotation-scaler">
+                    <!-- A4 PAPER -->
+                    <div id="quotation-paper" class="arabic-text">
+
+                        <!-- Watermark -->
+                        <div id="out-watermark"></div>
+
+                        <!-- Top Section -->
+                        <div>
+                            <!-- Minimalist Modern Header -->
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:20px; border-bottom:2px solid #0a364c; margin-bottom:20px;">
+                                <!-- Right: Logo + Company Name -->
+                                <div style="display:flex; align-items:center; gap:14px;">
+                                    <svg width="62" height="62" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="شعار لؤلؤة الطباعة">
+                                        <defs>
+                                            <radialGradient id="pearlGrad" cx="40%" cy="35%" r="60%" fx="38%" fy="32%">
+                                                <stop offset="0%" stop-color="#ffffff"/>
+                                                <stop offset="45%" stop-color="#f7f4f6"/>
+                                                <stop offset="78%" stop-color="#e3d8de"/>
+                                                <stop offset="100%" stop-color="#c9bac3"/>
+                                            </radialGradient>
+                                            <radialGradient id="pearlShine" cx="35%" cy="30%" r="35%">
+                                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                                                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                                            </radialGradient>
+                                        </defs>
+                                        <rect x="58.5" y="4" width="3" height="24" rx="1" fill="#58595b"/>
+                                        <rect x="58.5" y="92" width="3" height="24" rx="1" fill="#58595b"/>
+                                        <rect x="4" y="58.5" width="24" height="3" rx="1" fill="#58595b"/>
+                                        <rect x="92" y="58.5" width="24" height="3" rx="1" fill="#58595b"/>
+                                        <path d="M 18 52 A 43 43 0 0 1 52 18" fill="none" stroke="#00a0dc" stroke-width="5.5"/>
+                                        <path d="M 68 18 A 43 43 0 0 1 102 52" fill="none" stroke="#e6007e" stroke-width="5.5"/>
+                                        <path d="M 102 68 A 43 43 0 0 1 68 102" fill="none" stroke="#0a364c" stroke-width="5.5"/>
+                                        <path d="M 52 102 A 43 43 0 0 1 18 68" fill="none" stroke="#fff200" stroke-width="5.5"/>
+                                        <circle cx="60" cy="60" r="26" fill="url(#pearlGrad)" stroke="#d9cfd5" stroke-width="0.8"/>
+                                        <circle cx="52" cy="50" r="14" fill="url(#pearlShine)"/>
+                                    </svg>
+                                    <div>
+                                        <div style="font-size:21px; font-weight:800; color:#0a364c; line-height:1.2;">شركة لؤلؤة الطباعة للطباعة</div>
+                                        <div style="font-size:12px; font-weight:700; color:#64748b; direction:ltr; text-align:right; margin-top:2px;">Luluat Printing Company — LLC</div>
+                                    </div>
+                                </div>
+
+                                <!-- Left: Document Badge & Meta -->
+                                <div style="text-align:left; min-width:210px;">
+                                    <div style="display:inline-block; background:#0a364c; color:#ffffff; padding:6px 14px; border-radius:8px; margin-bottom:8px;">
+                                        <div id="out-doc-title-ar" style="font-size:16px; font-weight:800; line-height:1.2; text-align:center;">عرض أسعار</div>
+                                        <div id="out-doc-title-en" style="font-size:9.5px; font-weight:700; letter-spacing:1.2px; opacity:0.85; text-align:center; direction:ltr;">QUOTATION</div>
+                                    </div>
+                                    <div style="font-size:11.5px; color:#334155; line-height:1.7; text-align:right; direction:rtl;">
+                                        <div><span style="color:#64748b; font-weight:700;">الرقم:</span> <strong id="out-quote-no" dir="ltr" style="color:#0a364c;">—</strong></div>
+                                        <div><span style="color:#64748b; font-weight:700;">التاريخ:</span> <strong id="out-date" dir="ltr" style="color:#0a364c;">—</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Party & Context Card -->
+                            <div style="display:flex; justify-content:space-between; gap:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; margin-bottom:18px; font-size:12.5px;">
+                                <div style="flex:1;">
+                                    <div id="out-customer-label" style="font-size:10.5px; font-weight:700; color:#64748b; margin-bottom:2px;">السادة / العميل</div>
+                                    <div id="out-customer" style="font-size:14px; font-weight:800; color:#0a364c;">—</div>
+                                    <div id="out-customer-phone-row" style="display:none; font-size:11.5px; color:#475569; margin-top:3px;">جوال (واتساب): <strong id="out-customer-phone" dir="ltr" style="color:#059669;"></strong></div>
+                                    <div id="out-tax-row" style="display:none; font-size:11px; color:#475569; margin-top:3px;">الرقم الضريبي: <strong id="out-customer-tax-no" dir="ltr"></strong></div>
+                                </div>
+                                <div id="out-extra-meta" style="display:none; min-width:240px; border-right:1px solid #cbd5e1; padding-right:14px; font-size:11.5px; color:#334155; line-height:1.7;"></div>
+                            </div>
+
+                            <!-- Technical Specs Banner (Job Order) -->
+                            <div id="out-specs-box" style="display:none; background:#f0f9ff; border:1px solid #bae6fd; border-right:4px solid #00a0dc; border-radius:8px; padding:9px 14px; margin-bottom:16px; font-size:12px; color:#0c4a6e;">
+                                <div style="font-weight:800; margin-bottom:2px;">المواصفات الفنية للتشغيل:</div>
+                                <div id="out-specs" style="white-space:pre-line;"></div>
+                            </div>
+
+                            <!-- Dynamic Items Table -->
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:5%; text-align:center;">#</th>
+                                        <th id="th-desc" style="width:52%;">الوصف / DESCRIPTION</th>
+                                        <th style="width:13%; text-align:center;">الوحدة</th>
+                                        <th style="width:11%; text-align:center;">الكمية</th>
+                                        <th id="th-price" style="width:19%; text-align:left;">السعر (ر.س)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="out-items-tbody"></tbody>
+                            </table>
+
+                            <!-- VAT Inclusive Note -->
+                            <div id="out-vat-note" style="display:none; margin-top:10px; font-size:11px; font-weight:700; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:6px 12px;">
+                                ملاحظة: تم فصل الضريبة في الجدول أعلاه بحيث يبقى المجموع الكلي مطابقاً للسعر المتفق عليه.
+                            </div>
+
+                            <!-- Financial Summary -->
+                            <div id="out-totals-wrap" style="display:flex; justify-content:flex-end; margin-top:18px;">
+                                <div style="width:300px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; font-size:12.5px;">
+                                    <div style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid #e2e8f0;">
+                                        <span style="font-weight:700; color:#475569;">الإجمالي قبل الضريبة</span>
+                                        <strong id="out-subtotal" style="color:#0f172a; direction:ltr;">0.00 SAR</strong>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; padding:8px 14px; border-bottom:1px solid #e2e8f0;">
+                                        <span style="font-weight:700; color:#475569;">الضريبة المضافة (15%)</span>
+                                        <strong id="out-vat" style="color:#0f172a; direction:ltr;">0.00 SAR</strong>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; padding:11px 14px; background:#0a364c; color:#ffffff; font-size:14px; font-weight:800;">
+                                        <span>المجموع الكلي</span>
+                                        <span id="out-grand-total" style="direction:ltr;">0.00 SAR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Section: Terms, Signatures, Bank & QR Codes -->
+                        <div style="margin-top:26px;">
+                            <!-- Terms & Signatures Row -->
+                            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:20px;">
+                                <div style="width:55%;">
+                                    <div style="font-size:11px; font-weight:800; color:#0a364c; margin-bottom:4px;">الشروط والملاحظات:</div>
+                                    <div id="out-terms" style="font-size:11px; color:#475569; line-height:1.75; white-space:pre-line; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:9px 12px; min-height:58px;"></div>
+                                </div>
+
+                                <div style="width:42%; font-size:12px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:6px; border-bottom:1px dashed #cbd5e1; margin-bottom:10px;">
+                                        <span id="out-sales-label" style="font-weight:700; color:#64748b;">مسؤول المبيعات</span>
+                                        <strong id="out-sales" style="color:#0a364c;">—</strong>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
+                                        <span id="out-sign-label" style="font-weight:700; color:#64748b;">التوقيع / الاعتماد</span>
+                                        <strong id="out-sign" style="color:#0a364c;"></strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Standard Modern Footer with Bank & 3 QR Codes -->
+                            <div style="border-top:2px solid #e2e8f0; padding-top:14px; display:flex; justify-content:space-between; align-items:center; gap:14px;">
+                                <!-- Address & Contact -->
+                                <div style="flex:1; font-size:10.5px; color:#475569; line-height:1.65;">
+                                    <div style="font-weight:800; color:#0a364c; font-size:11.5px;">المملكة العربية السعودية — الرياض — حي السليمانية — شارع عبد الله بن رواحة</div>
+                                    <div>العنوان الوطني: <strong dir="ltr" style="color:#0a364c;">RHSA7206</strong> &nbsp;|&nbsp; واتساب: <strong id="out-whatsapp" dir="ltr" style="color:#059669;">0510968373</strong></div>
+                                    <!-- Bank Info (Toggleable) -->
+                                    <div id="out-bank-block" style="margin-top:6px; background:#f0f6f9; border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px; display:inline-block; line-height:1.6;">
+                                        <div><span style="font-weight:800; color:#0a364c;">شركة لؤلؤة الطباعة</span> · <span>العنوان: <strong dir="ltr">33300 - طريق الهجرة</strong></span> · <span>رقم العميل: <strong dir="ltr">38194465</strong></span></div>
+                                        <div><span>ح/ج: <strong dir="ltr" style="color:#0a364c;">33300-001-0006084019614</strong></span> · <span>آيبان: <strong dir="ltr" style="color:#0a364c;">SA8480000333608014019614</strong></span></div>
+                                    </div>
+                                </div>
+
+                                <!-- QR Codes Strip -->
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <div style="text-align:center;">
+                                        <div id="qr-whatsapp" class="qr-box" style="padding:3px; background:#fff; border:1px solid #e2e8f0; border-radius:6px;"></div>
+                                        <div style="font-size:8.5px; font-weight:700; color:#475569; margin-top:2px;">واتساب</div>
+                                    </div>
+                                    <div style="text-align:center;">
+                                        <div id="qr-location" class="qr-box" style="padding:3px; background:#fff; border:1px solid #e2e8f0; border-radius:6px;"></div>
+                                        <div style="font-size:8.5px; font-weight:700; color:#475569; margin-top:2px;">الموقع</div>
+                                    </div>
+                                    <div id="qr-bank-wrap" style="text-align:center;">
+                                        <div id="qr-bank" class="qr-box" style="padding:3px; background:#fff; border:1px solid #e2e8f0; border-radius:6px;"></div>
+                                        <div style="font-size:8.5px; font-weight:700; color:#475569; margin-top:2px;">الآيبان</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Uploaded Custom Stamp -->
+                        <div id="out-stamp" class="official-stamp" style="display:none; left:95px; top:680px; width:185px; transform:rotate(-14deg);">
+                            <img id="custom-stamp-img" alt="ختم رسمي">
+                        </div>
+
+                        <!-- Uploaded Design / Sample Images Layer -->
+                        <div id="out-designs-layer"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="no-print xl:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-40 px-4 py-2 grid grid-cols-2 gap-2">
+        <button type="button" id="mob-nav-editor" onclick="switchMobileView('editor')" class="bg-[#0a364c] text-white text-xs font-bold py-2.5 rounded-xl transition">نموذج التعبئة</button>
+        <button type="button" id="mob-nav-preview" onclick="switchMobileView('preview')" class="bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition">معاينة المستند</button>
+    </nav>
+
+    <!-- Import Modal -->
+    <div id="import-modal" class="no-print hidden fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="text-sm font-extrabold text-[#0a364c]">استيراد البيانات (ملف .txt أو .json)</h3>
+                <button type="button" onclick="closeImportModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none">×</button>
+            </div>
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-600">اختر ملف البيانات</label>
+                <input type="file" id="input-import-file" accept=".txt,.json,text/plain,application/json" class="block w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0a364c] file:text-white hover:file:bg-[#0e4a67] cursor-pointer">
+            </div>
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-600">أو الصق محتوى البيانات مباشرة</label>
+                <textarea id="input-import-text" rows="5" dir="ltr" class="w-full text-[11px] font-mono border border-slate-300 rounded-xl p-2.5"></textarea>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs font-bold text-slate-700">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="import-mode" value="full" class="accent-[#0a364c]" checked>
+                    <span>استيراد كامل المستند (البيانات + النوع + الشروط + البنود)</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="import-mode" value="items-append" class="accent-[#0a364c]">
+                    <span>استيراد البنود فقط — إضافة إلى الحالية</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="import-mode" value="items-replace" class="accent-[#0a364c]">
+                    <span>استيراد البنود فقط — استبدال الحالية</span>
+                </label>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeImportModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+                <button type="button" onclick="confirmImportData()" class="bg-[#0a364c] hover:bg-[#0e4a67] text-white text-xs font-bold px-4 py-2 rounded-xl">تنفيذ الاستيراد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Conversion Modal -->
+    <div id="workflow-modal" class="no-print hidden fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="text-sm font-extrabold text-[#0a364c]">تحويل المستند بضغطة واحدة</h3>
+                <button type="button" onclick="closeWorkflowModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none">×</button>
+            </div>
+            <p class="text-[11px] text-slate-500">ينسخ رقم المستند الحالي كـ «رقم مرجع» تلقائياً ويولّد رقماً جديداً للنوع المختار مع حفظ جميع البنود.</p>
+            <div class="space-y-2">
+                <button type="button" onclick="convertWorkflow('invoice')" class="w-full text-right bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#0a364c]">تحويل إلى <strong>فاتورة ضريبية (INV-)</strong> مع إظهار الأسعار</button>
+                <button type="button" onclick="convertWorkflow('job_order')" class="w-full text-right bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#0a364c]">تحويل إلى <strong>أمر تشغيل / إنتاج (JO-)</strong> مع إخفاء الأسعار</button>
+                <button type="button" onclick="convertWorkflow('delivery_note')" class="w-full text-right bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#0a364c]">تحويل إلى <strong>سند تسليم / شحن (DN-)</strong> مع إخفاء الأسعار</button>
+                <button type="button" onclick="convertWorkflow('po')" class="w-full text-right bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#0a364c]">تحويل إلى <strong>أمر شراء (PO-)</strong></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Print Presets Modal -->
+    <div id="presets-modal" class="no-print hidden fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="text-sm font-extrabold text-[#0a364c]">قوالب جاهزة لمطبوعات المطبعة</h3>
+                <button type="button" onclick="closePresetsModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none">×</button>
+            </div>
+            <div id="presets-list" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Recent History Modal -->
+    <div id="history-modal" class="no-print hidden fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 space-y-3 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div>
+                    <h3 class="text-sm font-extrabold text-[#0a364c]">قاعدة البيانات المحلية (IndexedDB)</h3>
+                    <p id="db-storage-badge" class="text-[10.5px] text-slate-500 mt-0.5">جاري حساب المساحة...</p>
+                </div>
+                <button type="button" onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none">×</button>
+            </div>
+
+            <!-- DB Actions Toolbar -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
+                <button type="button" onclick="saveCurrentToDB(true)" class="bg-[#0a364c] hover:bg-[#0e4a67] text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">حفظ المستند الحالي</button>
+                <button type="button" onclick="exportFullBackup()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">نسخة احتياطية شاملة</button>
+                <button type="button" onclick="shareFullBackup()" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">مشاركة القاعدة</button>
+                <button type="button" onclick="openMergeBackupInput()" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">استيراد / دمج ذكي</button>
+                <input type="file" id="input-merge-file" accept=".txt,.json,text/plain,application/json" class="hidden">
+            </div>
+
+            <!-- Tabs: Active vs Trash -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="db-tab-active" onclick="switchDbTab('active')" class="bg-[#0a364c] text-white text-[11px] font-bold px-3 py-1 rounded-lg transition">المستندات النشطة</button>
+                    <button type="button" id="db-tab-trash" onclick="switchDbTab('trash')" class="text-slate-600 hover:bg-slate-200 text-[11px] font-bold px-3 py-1 rounded-lg transition">سلة المحذوفات</button>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="cleanupTombstones(30)" class="text-[10.5px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-lg">تنظيف +30 يوم</button>
+                    <button type="button" onclick="cleanupTombstones(0)" class="text-[10.5px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">تفريغ السلة</button>
+                </div>
+            </div>
+
+            <div id="history-list" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="no-print fixed bottom-16 xl:bottom-5 left-1/2 -translate-x-1/2 bg-[#0a364c] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-[999]"></div>
+
+    <script>
+        const STORAGE_KEY = 'luluat_doc_system_v2';
+        const DEFAULT_WHATSAPP = '0510968373';
+        const COMPANY_MAP_URL = 'https://maps.app.goo.gl/SDYTKCJRczqwiWAp6';
+        const COMPANY_IBAN = 'SA8480000333608014019614';
+
+        const DOC_TYPES = {
+            quotation: {
+                ar: 'عرض أسعار',
+                en: 'QUOTATION',
+                prefix: 'Q-',
+                filePrefix: 'quotation',
+                partyLabel: 'إسم العميل',
+                phoneLabel: 'جوال العميل (واتساب)',
+                salesLabel: 'مسؤول المبيعات',
+                signLabel: 'التوقيع / الاعتماد',
+                defaultHidePrices: false,
+                defaultShowBank: true,
+                defaultTerms: 'مدة التسليم : من 3 - 12 يوم بعد تعميد العينات\nطريقة الدفع : 75% عند اعتماد العينات\n25% عند الاستلام أو بعد إبراز بوليصة الشحن'
+            },
+            invoice: {
+                ar: 'فاتورة ضريبية',
+                en: 'TAX INVOICE',
+                prefix: 'INV-',
+                filePrefix: 'invoice',
+                partyLabel: 'إسم العميل',
+                phoneLabel: 'جوال العميل (واتساب)',
+                salesLabel: 'المحاسب / المسؤول',
+                signLabel: 'التوقيع / الختم',
+                defaultHidePrices: false,
+                defaultShowBank: true,
+                defaultTerms: 'يرجى التحويل على الحساب البنكي الموضح أدناه مع ذكر رقم الفاتورة في وصف الحوالة.'
+            },
+            po: {
+                ar: 'أمر شراء',
+                en: 'PURCHASE ORDER',
+                prefix: 'PO-',
+                filePrefix: 'po',
+                partyLabel: 'إسم المورد',
+                phoneLabel: 'جوال المورد (واتساب)',
+                salesLabel: 'مسؤول المشتريات',
+                signLabel: 'الاعتماد',
+                defaultHidePrices: false,
+                defaultShowBank: false,
+                defaultTerms: 'يرجى التوريد وفق المواصفات والكميات المحددة أعلاه في الموعد المتفق عليه.'
+            },
+            job_order: {
+                ar: 'أمر تشغيل / إنتاج',
+                en: 'JOB ORDER',
+                prefix: 'JO-',
+                filePrefix: 'job-order',
+                partyLabel: 'إسم العميل',
+                phoneLabel: 'جوال العميل (واتساب)',
+                salesLabel: 'مسؤول الإنتاج',
+                signLabel: 'مراقب الجودة',
+                defaultHidePrices: true,
+                defaultShowBank: false,
+                defaultTerms: 'الالتزام بالمقاسات والألوان المعتمدة في العينة النهائية قبل بدء الطباعة.'
+            },
+            delivery_note: {
+                ar: 'سند تسليم / شحن',
+                en: 'DELIVERY NOTE',
+                prefix: 'DN-',
+                filePrefix: 'delivery',
+                partyLabel: 'إسم العميل / الجهة',
+                phoneLabel: 'جوال العميل (واتساب)',
+                salesLabel: 'المسلّم',
+                signLabel: 'المستلم / التوقيع',
+                defaultHidePrices: true,
+                defaultShowBank: false,
+                defaultTerms: 'أقرّ باستلام البنود الموضحة أعلاه كاملة وبحالة سليمة مطابقة للطلب.'
+            }
+        };
+
+        const UNITS = ['حبة / قطعة', 'علبة', 'كرتون', 'دفتر', 'طقم', 'رول', 'م²', 'سم²', 'متر طولي'];
+
+        const PRINT_PRESETS = [
+            { desc: 'كروت شخصية 350 جم — سلوفان مطفي وجهين', unit: 'علبة', qty: '1', unitPrice: '85' },
+            { desc: 'بروشور مقاس A4 — ورق كوشيه 150 جم طباعة ملونة وجهين', unit: 'حبة / قطعة', qty: '1000', unitPrice: '0.95' },
+            { desc: 'ستيكر فينيل مقاوم للماء — قص خاص (Die Cut)', unit: 'حبة / قطعة', qty: '1000', unitPrice: '0.25' },
+            { desc: 'رول أب ستاند مقاس 85×200 سم مع الحامل', unit: 'حبة / قطعة', qty: '1', unitPrice: '160' },
+            { desc: 'فولدر جيب شركة — 350 جم سلوفان مطفي مع جيب لاصق', unit: 'حبة / قطعة', qty: '500', unitPrice: '3.5' }
+        ];
+
+        function getTodayFormatted() {
+            const d = new Date();
+            return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function createDefaultState() {
+            return {
+                id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                parentId: '',
+                updatedAt: Date.now(),
+                deleted: false,
+                deletedAt: null,
+                docType: 'quotation',
+                hidePrices: false,
+                showBank: true,
+                watermark: '',
+                date: getTodayFormatted(),
+                quoteNo: '',
+                customer: '',
+                customerPhone: '',
+                sales: '',
+                whatsapp: DEFAULT_WHATSAPP,
+                sign: '',
+                terms: DOC_TYPES.quotation.defaultTerms,
+                vatInclusive: false,
+                showStamp: true,
+                stampDataUrl: '',
+                stampX: 95,
+                stampY: 680,
+                designImages: [],
+                extra: {
+                    customerTaxNo: '',
+                    referenceNo: '',
+                    deliveryDate: '',
+                    specs: '',
+                    shippingAddress: '',
+                    receiverName: '',
+                    receiverPhone: '',
+                    driverOrCarrier: '',
+                    packagesCount: ''
+                },
+                items: []
+            };
+        }
+
+        const el = (id) => document.getElementById(id);
+        let state = loadDraft();
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const t = el('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('opacity-0', 'pointer-events-none');
+            t.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('opacity-0', 'pointer-events-none');
+                t.classList.remove('opacity-100');
+            }, 3000);
+        }
+
+        function loadDraft() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('luluat_quotation_draft_v2');
+                if (!raw) return createDefaultState();
+                const parsed = JSON.parse(raw);
+                const def = createDefaultState();
+                return Object.assign(def, parsed, { extra: Object.assign(def.extra, parsed.extra || {}) });
+            } catch (e) {
+                return createDefaultState();
+            }
+        }
+
+        function saveDraft() {
+            try {
+                state.updatedAt = Date.now();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function clearDraft() {
+            if (!confirm('هل تريد مسح البيانات الحالية وبدء مستند جديد؟')) return;
+            const keepStamp = state.stampDataUrl;
+            const keepWhatsapp = state.whatsapp;
+            state = createDefaultState();
+            state.stampDataUrl = keepStamp;
+            state.whatsapp = keepWhatsapp || DEFAULT_WHATSAPP;
+            saveDraft();
+            applyStateToInputs();
+            renderEditorRows();
+            updatePreview();
+            showToast('تم إنشاء مستند جديد.');
+        }
+
+        function generateDocNo() {
+            const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
+            const d = new Date();
+            const yy = String(d.getFullYear()).slice(-2);
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mi = String(d.getMinutes()).padStart(2, '0');
+            state.quoteNo = `${cfg.prefix}${yy}${mm}${dd}-${hh}${mi}`;
+            if (el('input-quote-no')) el('input-quote-no').value = state.quoteNo;
+            saveDraft();
+            updatePreview();
+        }
+
+        function switchDocType(type) {
+            if (!DOC_TYPES[type]) return;
+            state.docType = type;
+            const cfg = DOC_TYPES[type];
+            state.hidePrices = cfg.defaultHidePrices;
+            state.showBank = cfg.defaultShowBank;
+            if (!state.terms || Object.values(DOC_TYPES).some(t => t.defaultTerms === state.terms)) {
+                state.terms = cfg.defaultTerms;
+            }
+            saveDraft();
+            applyStateToInputs();
+            updatePreview();
+        }
+
+        function applyStateToInputs() {
+            const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
+
+            // Active doc type button styling
+            document.querySelectorAll('.doc-type-btn').forEach((btn) => {
+                const isActive = btn.dataset.type === state.docType;
+                btn.className = isActive
+                    ? 'doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition bg-[#0a364c] text-white border-[#0a364c]'
+                    : 'doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+            });
+
+            // Dynamic labels
+            if (el('label-customer')) el('label-customer').textContent = cfg.partyLabel;
+            if (el('label-customer-phone')) el('label-customer-phone').textContent = cfg.phoneLabel;
+            if (el('label-sales')) el('label-sales').textContent = cfg.salesLabel;
+            if (el('label-sign')) el('label-sign').textContent = cfg.signLabel;
+
+            // Core inputs
+            if (el('input-date')) el('input-date').value = state.date || '';
+            if (el('input-quote-no')) el('input-quote-no').value = state.quoteNo || '';
+            if (el('input-customer')) el('input-customer').value = state.customer || '';
+            if (el('input-customer-phone')) el('input-customer-phone').value = state.customerPhone || '';
+            if (el('input-sales')) el('input-sales').value = state.sales || '';
+            if (el('input-whatsapp')) el('input-whatsapp').value = state.whatsapp || DEFAULT_WHATSAPP;
+            if (el('input-sign')) el('input-sign').value = state.sign || '';
+            if (el('input-terms')) el('input-terms').value = state.terms || '';
+            if (el('input-watermark')) el('input-watermark').value = state.watermark || '';
+
+            // Toggles
+            if (el('toggle-hide-prices')) el('toggle-hide-prices').checked = !!state.hidePrices;
+            if (el('wrap-vat-inclusive')) el('wrap-vat-inclusive').classList.toggle('hidden', !!state.hidePrices);
+            if (el('toggle-vat-inclusive')) el('toggle-vat-inclusive').checked = !!state.vatInclusive;
+            if (el('toggle-show-bank')) el('toggle-show-bank').checked = !!state.showBank;
+            if (el('toggle-stamp')) el('toggle-stamp').checked = state.showStamp !== false;
+
+            // Extra fields values
+            const ex = state.extra || {};
+            if (el('input-reference-no')) el('input-reference-no').value = ex.referenceNo || '';
+            if (el('input-customer-tax-no')) el('input-customer-tax-no').value = ex.customerTaxNo || '';
+            if (el('input-delivery-date')) el('input-delivery-date').value = ex.deliveryDate || '';
+            if (el('input-specs')) el('input-specs').value = ex.specs || '';
+            if (el('input-shipping-address')) el('input-shipping-address').value = ex.shippingAddress || '';
+            if (el('input-receiver-name')) el('input-receiver-name').value = ex.receiverName || '';
+            if (el('input-receiver-phone')) el('input-receiver-phone').value = ex.receiverPhone || '';
+            if (el('input-driver')) el('input-driver').value = ex.driverOrCarrier || '';
+            if (el('input-packages')) el('input-packages').value = ex.packagesCount || '';
+
+            // Extra fields visibility
+            const showRef = ['invoice', 'po', 'job_order', 'delivery_note'].includes(state.docType);
+            const showTax = state.docType === 'invoice';
+            const showDelDate = ['po', 'job_order'].includes(state.docType);
+            const showSpecs = state.docType === 'job_order';
+            const showShipping = state.docType === 'delivery_note';
+            if (el('wrap-reference-no')) el('wrap-reference-no').classList.toggle('hidden', !showRef);
+            if (el('wrap-tax-no')) el('wrap-tax-no').classList.toggle('hidden', !showTax);
+            if (el('wrap-delivery-date')) el('wrap-delivery-date').classList.toggle('hidden', !showDelDate);
+            if (el('wrap-specs')) el('wrap-specs').classList.toggle('hidden', !showSpecs);
+            if (el('wrap-shipping')) el('wrap-shipping').classList.toggle('hidden', !showShipping);
+            if (el('extra-fields-wrap')) el('extra-fields-wrap').classList.toggle('hidden', !(showRef || showTax || showDelDate || showSpecs || showShipping));
+        }
+
+        // ========================
+        // QR Code Generator
+        // ========================
+        let lastQrSignature = '';
+        function refreshQrCodes() {
+            if (typeof QRCode === 'undefined') return;
+            const rawWa = String(state.whatsapp || DEFAULT_WHATSAPP).replace(/[^\d]/g, '');
+            const intlWa = rawWa.startsWith('05') ? '966' + rawWa.slice(1) : (rawWa.startsWith('966') ? rawWa : '966' + rawWa);
+            const waUrl = `https://wa.me/${intlWa}`;
+            const sig = `${waUrl}|${COMPANY_MAP_URL}|${COMPANY_IBAN}`;
+            if (sig === lastQrSignature && el('qr-bank') && el('qr-bank').children.length > 0) return;
+            lastQrSignature = sig;
+
+            const makeQr = (id, text) => {
+                const container = el(id);
+                if (!container) return;
+                container.innerHTML = '';
+                try {
+                    new QRCode(container, {
+                        text,
+                        width: 56,
+                        height: 56,
+                        colorDark: '#0a364c',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.L
+                    });
+                } catch (e) {}
+            };
+
+            makeQr('qr-whatsapp', waUrl);
+            makeQr('qr-location', COMPANY_MAP_URL);
+            makeQr('qr-bank', COMPANY_IBAN);
+        }
+
+        // ========================
+        // IndexedDB & Smart Merge
+        // ========================
+        const DB_NAME = 'luluat_print_erp_db';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'documents';
+        const SOFT_DELETE_SIZE_LIMIT_BYTES = 10 * 1024 * 1024; // 10 MB auto-cleanup threshold
+        let erpDb = null;
+        let currentDbTab = 'active';
+
+        function openErpDb() {
+            return new Promise((resolve, reject) => {
+                if (erpDb) return resolve(erpDb);
+                if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        store.createIndex('updatedAt', 'updatedAt', { unique: false });
+                        store.createIndex('docType', 'docType', { unique: false });
+                        store.createIndex('deleted', 'deleted', { unique: false });
+                    }
+                };
+                req.onsuccess = (e) => { erpDb = e.target.result; resolve(erpDb); };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function ensureRecordMeta(rec) {
+            if (!rec.id) rec.id = 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            if (!rec.updatedAt) rec.updatedAt = Date.now();
+            if (typeof rec.deleted !== 'boolean') rec.deleted = false;
+            if (rec.deleted && !rec.deletedAt) rec.deletedAt = rec.updatedAt;
+            if (!rec.parentId) rec.parentId = '';
+            return rec;
+        }
+
+        async function putDbRecord(rec) {
+            const db = await openErpDb();
+            const clean = ensureRecordMeta(JSON.parse(JSON.stringify(Object.assign({}, rec, { stampDataUrl: '', designImages: [] }))));
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(clean);
+                tx.oncomplete = () => resolve(clean);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function getAllDbRecords() {
+            const db = await openErpDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteDbRecordHard(id) {
+            const db = await openErpDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(id);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function saveCurrentToDB(showMsg = false) {
+            try {
+                state.updatedAt = Date.now();
+                state.deleted = false;
+                state.deletedAt = null;
+                await putDbRecord(state);
+                await autoCleanupOnStorageLimit();
+                if (showMsg) {
+                    showToast('تم حفظ المستند في قاعدة البيانات المحلية (IndexedDB).');
+                    if (!el('history-modal').classList.contains('hidden')) renderDbList();
+                }
+            } catch (e) {
+                if (showMsg) showToast('تعذر الحفظ في قاعدة البيانات.');
+            }
+        }
+
+        function saveToHistory() {
+            saveCurrentToDB(false);
+        }
+
+        async function softDeleteRecord(id) {
+            try {
+                const all = await getAllDbRecords();
+                const target = all.find(r => r.id === id);
+                if (!target) return;
+                target.deleted = true;
+                target.deletedAt = Date.now();
+                target.updatedAt = target.deletedAt;
+                await putDbRecord(target);
+                showToast('تم نقل المستند إلى سلة المحذوفات.');
+                renderDbList();
+            } catch (e) {}
+        }
+
+        async function restoreDeletedRecord(id) {
+            try {
+                const all = await getAllDbRecords();
+                const target = all.find(r => r.id === id);
+                if (!target) return;
+                target.deleted = false;
+                target.deletedAt = null;
+                target.updatedAt = Date.now();
+                await putDbRecord(target);
+                showToast('تم استرجاع المستند من سلة المحذوفات.');
+                renderDbList();
+            } catch (e) {}
+        }
+
+        async function cleanupTombstones(daysOld = 30) {
+            try {
+                const all = await getAllDbRecords();
+                const cutoff = Date.now() - (daysOld * 24 * 60 * 60 * 1000);
+                let removed = 0;
+                for (const rec of all) {
+                    if (rec.deleted && (daysOld === 0 || (rec.deletedAt || rec.updatedAt || 0) <= cutoff)) {
+                        await deleteDbRecordHard(rec.id);
+                        removed++;
+                    }
+                }
+                showToast(removed > 0 ? `تم تنظيف ${removed} سجل محذوف نهائياً.` : 'لا توجد سجلات محذوفة مطابقة للتنظيف.');
+                renderDbList();
+            } catch (e) {}
+        }
+
+        async function autoCleanupOnStorageLimit() {
+            try {
+                const all = await getAllDbRecords();
+                const approxBytes = new Blob([JSON.stringify(all)]).size;
+                let overLimit = approxBytes >= SOFT_DELETE_SIZE_LIMIT_BYTES;
+                if (navigator.storage && navigator.storage.estimate) {
+                    const est = await navigator.storage.estimate();
+                    if (est.quota && est.usage && (est.usage / est.quota) >= 0.8) overLimit = true;
+                }
+                if (!overLimit) return;
+                const tombstones = all.filter(r => r.deleted).sort((a, b) => (a.deletedAt || 0) - (b.deletedAt || 0));
+                if (!tombstones.length) return;
+                const toRemove = tombstones.slice(0, Math.max(1, Math.ceil(tombstones.length * 0.25)));
+                for (const t of toRemove) await deleteDbRecordHard(t.id);
+            } catch (e) {}
+        }
+
+        async function updateStorageBadge() {
+            const badge = el('db-storage-badge');
+            if (!badge) return;
+            try {
+                const all = await getAllDbRecords();
+                const activeCount = all.filter(r => !r.deleted).length;
+                const trashCount = all.filter(r => r.deleted).length;
+                const kb = (new Blob([JSON.stringify(all)]).size / 1024).toFixed(1);
+                let extra = '';
+                if (navigator.storage && navigator.storage.estimate) {
+                    const est = await navigator.storage.estimate();
+                    if (est.quota) {
+                        extra = ` · متاح على الجهاز: ${(est.quota / (1024 * 1024)).toFixed(0)} MB`;
+                    }
+                }
+                badge.textContent = `النشطة: ${activeCount} · السلة: ${trashCount} · حجم السجلات: ${kb} KB${extra}`;
+            } catch (e) {
+                badge.textContent = 'المساحة: غير متاحة';
+            }
+        }
+
+        async function exportFullBackup() {
+            try {
+                await saveCurrentToDB(false);
+                const records = await getAllDbRecords();
+                const payload = {
+                    format: 'luluat-erp-backup-v1',
+                    exportedAt: new Date().toISOString(),
+                    count: records.length,
+                    records
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'text/plain;charset=utf-8' });
+                const d = new Date();
+                const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `luluat-backup-${stamp}.txt`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                showToast(`تم تصدير النسخة الاحتياطية (${records.length} سجل) بنجاح.`);
+            } catch (e) {
+                showToast('حدث خطأ أثناء تصدير النسخة الاحتياطية.');
+            }
+        }
+
+        async function shareFullBackup() {
+            try {
+                await saveCurrentToDB(false);
+                const records = await getAllDbRecords();
+                const payload = {
+                    format: 'luluat-erp-backup-v1',
+                    exportedAt: new Date().toISOString(),
+                    count: records.length,
+                    records
+                };
+                const d = new Date();
+                const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const file = new File([JSON.stringify(payload, null, 2)], `luluat-backup-${stamp}.txt`, { type: 'text/plain' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: `نسخة احتياطية — لؤلؤة الطباعة (${records.length} سجل)`,
+                        text: `ملف دمج ونسخ احتياطي لقاعدة بيانات لؤلؤة الطباعة بتاريخ ${stamp}`,
+                        files: [file]
+                    });
+                    showToast('تمت مشاركة النسخة الاحتياطية بنجاح.');
+                } else {
+                    exportFullBackup();
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                exportFullBackup();
+            }
+        }
+
+        function openMergeBackupInput() {
+            const inp = el('input-merge-file');
+            if (!inp) return;
+            inp.value = '';
+            inp.click();
+        }
+
+        el('input-merge-file').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result || '{}');
+                    const incoming = Array.isArray(parsed.records) ? parsed.records : (parsed.format && parsed.quoteNo !== undefined ? [parsed] : []);
+                    if (!incoming.length) {
+                        showToast('لم يتم العثور على سجلات صالحة للدمج.');
+                        return;
+                    }
+                    const existing = await getAllDbRecords();
+                    const map = new Map(existing.map(r => [r.id, r]));
+                    let added = 0, updated = 0;
+                    for (const raw of incoming) {
+                        const rec = ensureRecordMeta(raw);
+                        const cur = map.get(rec.id);
+                        if (!cur) {
+                            await putDbRecord(rec);
+                            added++;
+                        } else if ((rec.updatedAt || 0) > (cur.updatedAt || 0)) {
+                            await putDbRecord(rec);
+                            updated++;
+                        }
+                    }
+                    showToast(`تم الدمج الذكي: إضافة ${added} جديد · تحديث ${updated} سجل.`);
+                    renderDbList();
+                } catch (err) {
+                    showToast('ملف الدمج غير صالح (يجب أن يكون JSON).');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        });
+
+        // ========================
+        // Modals: Import, Workflow, Presets, History
+        // ========================
+        function openImportModal() {
+            el('input-import-file').value = '';
+            el('input-import-text').value = '';
+            el('import-modal').classList.remove('hidden');
+        }
+
+        function closeImportModal() {
+            el('import-modal').classList.add('hidden');
+        }
+
+        el('input-import-file').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                el('input-import-text').value = ev.target.result || '';
+            };
+            reader.readAsText(file, 'utf-8');
+        });
+
+        function confirmImportData() {
+            const raw = (el('input-import-text').value || '').trim();
+            if (!raw) {
+                showToast('يرجى اختيار ملف أو لصق البيانات أولاً.');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                const mode = (document.querySelector('input[name="import-mode"]:checked') || {}).value || 'full';
+                const incomingItems = Array.isArray(parsed.items) ? parsed.items.map(it => ({
+                    desc: it.desc || '',
+                    unit: it.unit || 'حبة / قطعة',
+                    qty: it.qty ?? '',
+                    unitPrice: it.unitPrice ?? '',
+                    totalPrice: it.totalPrice ?? ''
+                })) : [];
+
+                if (mode === 'items-append') {
+                    state.items = (state.items || []).concat(incomingItems);
+                    showToast(`تمت إضافة ${incomingItems.length} بند إلى البنود الحالية.`);
+                } else if (mode === 'items-replace') {
+                    state.items = incomingItems;
+                    showToast(`تم استبدال البنود بـ ${incomingItems.length} بند.`);
+                } else {
+                    const keepStamp = state.stampDataUrl;
+                    const keepDesigns = state.designImages;
+                    const def = createDefaultState();
+                    state = Object.assign(def, {
+                        docType: DOC_TYPES[parsed.docType] ? parsed.docType : 'quotation',
+                        hidePrices: !!parsed.hidePrices,
+                        showBank: parsed.showBank !== undefined ? !!parsed.showBank : true,
+                        watermark: parsed.watermark || '',
+                        date: parsed.date || def.date,
+                        quoteNo: parsed.quoteNo || '',
+                        customer: parsed.customer || '',
+                        customerPhone: parsed.customerPhone || '',
+                        sales: parsed.sales || '',
+                        whatsapp: parsed.whatsapp || DEFAULT_WHATSAPP,
+                        sign: parsed.sign || '',
+                        terms: parsed.terms !== undefined ? parsed.terms : def.terms,
+                        vatInclusive: !!parsed.vatInclusive,
+                        extra: Object.assign(def.extra, parsed.extra || {}),
+                        items: incomingItems,
+                        stampDataUrl: keepStamp,
+                        designImages: keepDesigns
+                    });
+                    showToast('تم استيراد كامل المستند بنجاح!');
+                }
+
+                saveDraft();
+                applyStateToInputs();
+                renderEditorRows();
+                updatePreview();
+                closeImportModal();
+            } catch (err) {
+                showToast('صيغة البيانات غير صالحة (يجب أن تكون JSON).');
+            }
+        }
+
+        function openWorkflowModal() { el('workflow-modal').classList.remove('hidden'); }
+        function closeWorkflowModal() { el('workflow-modal').classList.add('hidden'); }
+
+        function convertWorkflow(targetType) {
+            if (state.quoteNo) {
+                state.extra.referenceNo = state.quoteNo;
+            }
+            state.parentId = state.id || '';
+            state.id = 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            switchDocType(targetType);
+            generateDocNo();
+            saveCurrentToDB(false);
+            closeWorkflowModal();
+            showToast(`تم التحويل إلى ${DOC_TYPES[targetType].ar} وحفظ المرجع والعلاقة.`);
+        }
+
+        function openPresetsModal() {
+            const list = el('presets-list');
+            list.innerHTML = PRINT_PRESETS.map((p, idx) => `
+                <button type="button" onclick="addPresetItem(${idx})" class="w-full text-right bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs transition">
+                    <div class="font-bold text-[#0a364c]">${escapeHtml(p.desc)}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.qty)} ${escapeHtml(p.unit)} · سعر الوحدة: ${escapeHtml(p.unitPrice)} ر.س</div>
+                </button>
+            `).join('');
+            el('presets-modal').classList.remove('hidden');
+        }
+        function closePresetsModal() { el('presets-modal').classList.add('hidden'); }
+        function addPresetItem(idx) {
+            const p = PRINT_PRESETS[idx];
+            if (!p) return;
+            const total = formatNumInput((parseFloat(p.qty) || 0) * (parseFloat(p.unitPrice) || 0));
+            state.items.push({ desc: p.desc, unit: p.unit, qty: p.qty, unitPrice: p.unitPrice, totalPrice: total });
+            saveDraft();
+            renderEditorRows();
+            updatePreview();
+            closePresetsModal();
+            showToast('تمت إضافة البند من القوالب الجاهزة.');
+        }
+
+        // History / IndexedDB Modal
+        function switchDbTab(tab) {
+            currentDbTab = tab;
+            el('db-tab-active').className = tab === 'active'
+                ? 'bg-[#0a364c] text-white text-[11px] font-bold px-3 py-1 rounded-lg transition'
+                : 'text-slate-600 hover:bg-slate-200 text-[11px] font-bold px-3 py-1 rounded-lg transition';
+            el('db-tab-trash').className = tab === 'trash'
+                ? 'bg-[#0a364c] text-white text-[11px] font-bold px-3 py-1 rounded-lg transition'
+                : 'text-slate-600 hover:bg-slate-200 text-[11px] font-bold px-3 py-1 rounded-lg transition';
+            renderDbList();
+        }
+
+        function openHistoryModal() {
+            el('history-modal').classList.remove('hidden');
+            renderDbList();
+        }
+
+        async function renderDbList() {
+            const wrap = el('history-list');
+            await updateStorageBadge();
+            let list = [];
+            try {
+                const all = await getAllDbRecords();
+                list = all
+                    .filter(r => currentDbTab === 'trash' ? !!r.deleted : !r.deleted)
+                    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            } catch (e) {}
+
+            if (!list.length) {
+                wrap.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">${currentDbTab === 'trash' ? 'سلة المحذوفات فارغة.' : 'لا توجد مستندات محفوظة في قاعدة البيانات بعد.'}</div>`;
+                return;
+            }
+            wrap.innerHTML = list.map((s) => {
+                const tName = (DOC_TYPES[s.docType] || DOC_TYPES.quotation).ar;
+                const actions = currentDbTab === 'trash'
+                    ? `<button type="button" onclick="restoreDeletedRecord('${s.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-lg">استرجاع</button>`
+                    : `<button type="button" onclick="loadDbRecord('${s.id}')" class="bg-[#0a364c] hover:bg-[#0e4a67] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">فتح</button>
+                       <button type="button" onclick="softDeleteRecord('${s.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold px-2 py-1 rounded-lg">حذف</button>`;
+                return `
+                    <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs flex justify-between items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-[#0a364c] truncate">${tName} — ${escapeHtml(s.quoteNo || 'بدون رقم')}</div>
+                            <div class="text-[11px] text-slate-600 truncate">${escapeHtml(s.customer || 'بدون اسم عميل')} ${s.customerPhone ? '· ' + escapeHtml(s.customerPhone) : ''}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(s.date || '')}${s.extra && s.extra.referenceNo ? ' · مرجع: ' + escapeHtml(s.extra.referenceNo) : ''}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">${actions}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function closeHistoryModal() { el('history-modal').classList.add('hidden'); }
+
+        async function loadDbRecord(id) {
+            try {
+                const all = await getAllDbRecords();
+                const found = all.find(r => r.id === id);
+                if (!found) return;
+                const keepStamp = state.stampDataUrl;
+                const keepDesigns = state.designImages;
+                const def = createDefaultState();
+                state = Object.assign(def, found, {
+                    extra: Object.assign(def.extra, found.extra || {}),
+                    stampDataUrl: keepStamp,
+                    designImages: keepDesigns
+                });
+                saveDraft();
+                applyStateToInputs();
+                renderEditorRows();
+                updatePreview();
+                closeHistoryModal();
+                showToast('تم فتح المستند من قاعدة البيانات.');
+            } catch (e) {}
+        }
+
+        // Export & Import JSON in .txt (v2)
+        function buildExportPayload() {
+            return {
+                format: 'luluat-document-v2',
+                exportedAt: new Date().toISOString(),
+                docType: state.docType,
+                hidePrices: !!state.hidePrices,
+                showBank: !!state.showBank,
+                watermark: state.watermark || '',
+                date: state.date || '',
+                quoteNo: state.quoteNo || '',
+                customer: state.customer || '',
+                customerPhone: state.customerPhone || '',
+                sales: state.sales || '',
+                whatsapp: state.whatsapp || DEFAULT_WHATSAPP,
+                sign: state.sign || '',
+                terms: state.terms || '',
+                vatInclusive: !!state.vatInclusive,
+                extra: Object.assign({}, state.extra),
+                items: (state.items || []).map(it => ({
+                    desc: it.desc || '',
+                    unit: it.unit || 'حبة / قطعة',
+                    qty: it.qty || '',
+                    unitPrice: it.unitPrice || '',
+                    totalPrice: it.totalPrice || ''
+                }))
+            };
+        }
+
+        function exportDataAsTxt() {
+            const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
+            const payload = buildExportPayload();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'text/plain;charset=utf-8' });
+            const safeNo = (state.quoteNo || 'luluat').replace(/[^\w\-]/g, '_');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${cfg.filePrefix}-${safeNo}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            saveToHistory();
+            showToast('تم تصدير البيانات بصيغة JSON داخل ملف TXT بنجاح!');
+        }
+
+        async function shareDataTxt() {
+            try {
+                const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
+                const payload = buildExportPayload();
+                const safeNo = (state.quoteNo || 'luluat').replace(/[^\w\-]/g, '_');
+                const fileName = `${cfg.filePrefix}-${safeNo}.txt`;
+                const file = new File([JSON.stringify(payload, null, 2)], fileName, { type: 'text/plain' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: `${cfg.ar} - ${state.quoteNo || ''}`,
+                        text: `ملف بيانات ${cfg.ar} رقم ${state.quoteNo || 'بدون رقم'} (${state.customer || 'عميل'})`,
+                        files: [file]
+                    });
+                    saveToHistory();
+                    showToast('تمت مشاركة ملف البيانات بنجاح!');
+                } else {
+                    exportDataAsTxt();
+                    showToast('جهازك لا يدعم المشاركة المباشرة للملفات — تم تنزيل ملف TXT بدلاً من ذلك.');
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                exportDataAsTxt();
+            }
+        }
+
+        // Stamp Background Removal & Dragging
+        function removeWhiteBackgroundFromStamp(dataUrl, callback) {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth || img.width;
+                canvas.height = img.naturalHeight || img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                try {
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imgData.data;
+                    for (let i = 0; i < data.length; i += 4) {
+                        if (data[i + 3] === 0) continue;
+                        const brightness = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                        if (brightness > 235) data[i + 3] = 0;
+                        else if (brightness > 195) data[i + 3] = Math.round(data[i + 3] * ((235 - brightness) / 40));
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                    callback(canvas.toDataURL('image/png'));
+                } catch (e) { callback(dataUrl); }
+            };
+            img.onerror = () => callback(dataUrl);
+            img.src = dataUrl;
+        }
+
+        el('input-stamp-file').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+                e.target.value = '';
+                showToast('يرجى اختيار ملف PNG أو JPG أو WebP فقط');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                removeWhiteBackgroundFromStamp(ev.target.result, (transparentUrl) => {
+                    state.stampDataUrl = transparentUrl;
+                    state.showStamp = true;
+                    el('toggle-stamp').checked = true;
+                    saveDraft();
+                    updatePreview();
+                    showToast('تم رفع الختم وتفريغ خلفيته البيضاء بنجاح!');
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function clearUploadedStamp() {
+            state.stampDataUrl = '';
+            el('input-stamp-file').value = '';
+            saveDraft();
+            updatePreview();
+            showToast('تمت إزالة الختم.');
+        }
+
+        // Design / Sample Images Upload, Drag & Resize
+        el('input-design-files').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            if (!Array.isArray(state.designImages)) state.designImages = [];
+            let loaded = 0;
+            files.forEach((file, idx) => {
+                if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const offset = (state.designImages.length + idx) * 24;
+                    state.designImages.push({
+                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                        dataUrl: ev.target.result,
+                        x: Math.min(480, 420 + (offset % 120)),
+                        y: Math.min(720, 430 + (offset % 160)),
+                        width: 180
+                    });
+                    loaded++;
+                    if (loaded === files.length || loaded > 0) {
+                        saveDraft();
+                        renderDesignImages();
+                        showToast('تمت إضافة صورة التصميم. يمكنك سحبها وتكبيرها/تصغيرها من الزاوية.');
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        });
+
+        function removeDesignImage(id) {
+            state.designImages = (state.designImages || []).filter(img => img.id !== id);
+            saveDraft();
+            renderDesignImages();
+        }
+
+        function clearAllDesignImages() {
+            state.designImages = [];
+            saveDraft();
+            renderDesignImages();
+            showToast('تم حذف جميع صور التصاميم.');
+        }
+
+        function renderDesignImages() {
+            const layer = el('out-designs-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            const list = Array.isArray(state.designImages) ? state.designImages : [];
+
+            const clearBtn = el('btn-clear-designs');
+            const countEl = el('design-images-count');
+            if (clearBtn) clearBtn.classList.toggle('hidden', list.length === 0);
+            if (countEl) {
+                countEl.classList.toggle('hidden', list.length === 0);
+                countEl.textContent = `عدد الصور المضافة: ${list.length}`;
+            }
+
+            list.forEach((item) => {
+                const box = document.createElement('div');
+                box.className = 'design-img-box';
+                box.style.left = `${item.x}px`;
+                box.style.top = `${item.y}px`;
+                box.style.width = `${item.width}px`;
+
+                const img = document.createElement('img');
+                img.src = item.dataUrl;
+                img.alt = 'صورة تصميم / عينة';
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'design-delete-handle no-print';
+                delBtn.title = 'حذف الصورة';
+                delBtn.textContent = '×';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    removeDesignImage(item.id);
+                });
+
+                const resizeHandle = document.createElement('div');
+                resizeHandle.className = 'design-resize-handle no-print';
+                resizeHandle.title = 'اسحب لتكبير أو تصغير الصورة';
+
+                let dragging = false, startX = 0, startY = 0, initX = 0, initY = 0;
+                const onMoveStart = (cx, cy) => {
+                    dragging = true;
+                    startX = cx; startY = cy;
+                    initX = Number(item.x) || 0; initY = Number(item.y) || 0;
+                };
+                const onMove = (cx, cy) => {
+                    if (!dragging) return;
+                    const sc = getPaperScale();
+                    item.x = Math.round(initX + (cx - startX) / sc);
+                    item.y = Math.round(initY + (cy - startY) / sc);
+                    box.style.left = `${item.x}px`;
+                    box.style.top = `${item.y}px`;
+                };
+                const onMoveEnd = () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    saveDraft();
+                };
+                box.addEventListener('mousedown', (e) => {
+                    if (e.target === resizeHandle || e.target === delBtn) return;
+                    e.preventDefault();
+                    onMoveStart(e.clientX, e.clientY);
+                });
+                window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+                window.addEventListener('mouseup', onMoveEnd);
+                box.addEventListener('touchstart', (e) => {
+                    if (e.target === resizeHandle || e.target === delBtn) return;
+                    if (e.touches.length === 1) onMoveStart(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                window.addEventListener('touchmove', (e) => {
+                    if (dragging && e.touches.length === 1) {
+                        e.preventDefault();
+                        onMove(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, { passive: false });
+                window.addEventListener('touchend', onMoveEnd);
+
+                let resizing = false, rStartX = 0, rInitW = 180;
+                const onResizeStart = (cx) => {
+                    resizing = true;
+                    rStartX = cx;
+                    rInitW = Number(item.width) || 180;
+                };
+                const onResizeMove = (cx) => {
+                    if (!resizing) return;
+                    const sc = getPaperScale();
+                    const deltaX = (rStartX - cx) / sc;
+                    item.width = Math.max(60, Math.min(620, Math.round(rInitW + deltaX)));
+                    box.style.width = `${item.width}px`;
+                };
+                const onResizeEnd = () => {
+                    if (!resizing) return;
+                    resizing = false;
+                    saveDraft();
+                };
+                resizeHandle.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onResizeStart(e.clientX);
+                });
+                window.addEventListener('mousemove', (e) => onResizeMove(e.clientX));
+                window.addEventListener('mouseup', onResizeEnd);
+                resizeHandle.addEventListener('touchstart', (e) => {
+                    e.stopPropagation();
+                    if (e.touches.length === 1) onResizeStart(e.touches[0].clientX);
+                }, { passive: true });
+                window.addEventListener('touchmove', (e) => {
+                    if (resizing && e.touches.length === 1) {
+                        e.preventDefault();
+                        onResizeMove(e.touches[0].clientX);
+                    }
+                }, { passive: false });
+                window.addEventListener('touchend', onResizeEnd);
+
+                box.appendChild(img);
+                box.appendChild(delBtn);
+                box.appendChild(resizeHandle);
+                layer.appendChild(box);
+            });
+        }
+
+        // Stamp Drag
+        const outStamp = el('out-stamp');
+        let isDraggingStamp = false, dragStartX = 0, dragStartY = 0, initSX = 0, initSY = 0;
+        function getPaperScale() {
+            const rect = el('quotation-scaler').getBoundingClientRect();
+            return rect.width ? rect.width / 794 : 1;
+        }
+        function startDrag(cx, cy) { isDraggingStamp = true; dragStartX = cx; dragStartY = cy; initSX = Number(state.stampX) || 95; initSY = Number(state.stampY) || 680; }
+        function moveDrag(cx, cy) {
+            if (!isDraggingStamp) return;
+            const sc = getPaperScale();
+            state.stampX = Math.round(initSX + (cx - dragStartX) / sc);
+            state.stampY = Math.round(initSY + (cy - dragStartY) / sc);
+            outStamp.style.left = `${state.stampX}px`;
+            outStamp.style.top = `${state.stampY}px`;
+        }
+        function endDrag() { if (!isDraggingStamp) return; isDraggingStamp = false; saveDraft(); }
+        outStamp.addEventListener('mousedown', (e) => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+        outStamp.addEventListener('touchstart', (e) => { if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (isDraggingStamp && e.touches.length === 1) { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+        window.addEventListener('touchend', endDrag);
+
+        // Items Management
+        function addItemRow() {
+            state.items.push({ desc: '', unit: 'حبة / قطعة', qty: '', unitPrice: '', totalPrice: '' });
+            saveDraft();
+            renderEditorRows();
+            updatePreview();
+        }
+        function removeItemRow(i) {
+            state.items.splice(i, 1);
+            saveDraft();
+            renderEditorRows();
+            updatePreview();
+        }
+        function formatNumInput(val) {
+            if (val === '' || val === null || isNaN(val)) return '';
+            const n = Number(val);
+            return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.00$/, '');
+        }
+        function updateItemField(idx, field, val) {
+            const it = state.items[idx];
+            if (!it) return;
+            it[field] = val;
+            const q = parseFloat(it.qty);
+            const hasQ = !isNaN(q) && q > 0;
+            if (field === 'unitPrice') {
+                const up = parseFloat(val);
+                it.totalPrice = (!isNaN(up) && hasQ) ? formatNumInput(up * q) : (val === '' ? '' : it.totalPrice);
+                const tEl = el(`item-total-${idx}`); if (tEl) tEl.value = it.totalPrice;
+            } else if (field === 'totalPrice') {
+                const tp = parseFloat(val);
+                it.unitPrice = (!isNaN(tp) && hasQ) ? formatNumInput(tp / q) : (val === '' ? '' : it.unitPrice);
+                const uEl = el(`item-unitprice-${idx}`); if (uEl) uEl.value = it.unitPrice;
+            } else if (field === 'qty' && hasQ) {
+                const up = parseFloat(it.unitPrice), tp = parseFloat(it.totalPrice);
+                if (!isNaN(up)) { it.totalPrice = formatNumInput(up * q); const tEl = el(`item-total-${idx}`); if (tEl) tEl.value = it.totalPrice; }
+                else if (!isNaN(tp)) { it.unitPrice = formatNumInput(tp / q); const uEl = el(`item-unitprice-${idx}`); if (uEl) uEl.value = it.unitPrice; }
+            }
+            saveDraft();
+            updatePreview();
+        }
+
+        function renderEditorRows() {
+            const list = el('items-editor-list');
+            list.innerHTML = '';
+            if (!state.items.length) {
+                list.innerHTML = '<div class="text-center py-6 px-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs text-slate-500 font-semibold">لا توجد بنود حالياً. اضغط <strong>«+ إضافة بند»</strong> أو <strong>«قوالب جاهزة»</strong>.</div>';
+                return;
+            }
+            state.items.forEach((item, idx) => {
+                const unitOpts = UNITS.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('');
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-[#0a364c]">البند #${idx + 1}</span>
+                        <button type="button" onclick="removeItemRow(${idx})" class="text-rose-600 hover:bg-rose-50 text-xs font-bold px-2 py-0.5 rounded-lg">حذف</button>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">الوصف والمقاس</label>
+                        <textarea rows="2" oninput="updateItemField(${idx}, 'desc', this.value)" class="w-full text-xs border border-slate-300 bg-white rounded-lg px-2.5 py-1.5">${escapeHtml(item.desc)}</textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">الوحدة</label>
+                            <select onchange="updateItemField(${idx}, 'unit', this.value)" class="w-full text-xs border border-slate-300 bg-white rounded-lg px-2 py-1.5">${unitOpts}</select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">الكمية</label>
+                            <input type="number" step="any" min="0" value="${escapeHtml(item.qty)}" oninput="updateItemField(${idx}, 'qty', this.value)" class="w-full text-xs border border-slate-300 bg-white rounded-lg px-2.5 py-1.5">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">السعر الإفرادي (ر.س)</label>
+                            <input id="item-unitprice-${idx}" type="number" step="any" min="0" value="${escapeHtml(item.unitPrice)}" oninput="updateItemField(${idx}, 'unitPrice', this.value)" class="w-full text-xs border border-slate-300 bg-white rounded-lg px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">السعر الإجمالي (ر.س)</label>
+                            <input id="item-total-${idx}" type="number" step="any" min="0" value="${escapeHtml(item.totalPrice)}" oninput="updateItemField(${idx}, 'totalPrice', this.value)" class="w-full text-xs border border-slate-300 bg-white rounded-lg px-2.5 py-1.5">
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function formatMoney(num) {
+            return (Number(num) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Update Live Modern Preview
+        function updatePreview() {
+            const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
+            el('out-doc-title-ar').textContent = cfg.ar;
+            el('out-doc-title-en').textContent = cfg.en;
+            el('out-customer-label').textContent = cfg.partyLabel;
+            el('out-sales-label').textContent = cfg.salesLabel;
+            el('out-sign-label').textContent = cfg.signLabel;
+
+            el('out-date').textContent = state.date || '—';
+            el('out-quote-no').textContent = state.quoteNo || '—';
+            el('out-customer').textContent = state.customer || '—';
+            el('out-customer-phone').textContent = state.customerPhone || '';
+            el('out-customer-phone-row').style.display = state.customerPhone ? 'block' : 'none';
+            el('out-sales').textContent = state.sales || '—';
+            el('out-sign').textContent = state.sign || '';
+            el('out-terms').textContent = state.terms || '';
+            el('out-whatsapp').textContent = state.whatsapp || DEFAULT_WHATSAPP;
+
+            // Watermark
+            const wm = el('out-watermark');
+            if (state.watermark) {
+                wm.textContent = state.watermark;
+                wm.style.display = 'block';
+                wm.style.color = state.watermark === 'عاجل' || state.watermark === 'ملغي' ? '#dc2626' : (state.watermark === 'تم التعميد' ? '#059669' : '#0a364c');
+            } else {
+                wm.style.display = 'none';
+            }
+
+            // Extra metadata inside party card
+            el('out-tax-row').style.display = (state.docType === 'invoice' && state.extra.customerTaxNo) ? 'block' : 'none';
+            el('out-customer-tax-no').textContent = state.extra.customerTaxNo || '';
+
+            const metaLines = [];
+            if (state.extra.referenceNo && ['invoice', 'po', 'job_order', 'delivery_note'].includes(state.docType)) {
+                metaLines.push(`<div>المرجع: <strong dir="ltr">${escapeHtml(state.extra.referenceNo)}</strong></div>`);
+            }
+            if (state.extra.deliveryDate && ['po', 'job_order'].includes(state.docType)) {
+                metaLines.push(`<div>تاريخ التسليم المطلوب: <strong dir="ltr">${escapeHtml(state.extra.deliveryDate)}</strong></div>`);
+            }
+            if (state.docType === 'delivery_note') {
+                if (state.extra.shippingAddress) metaLines.push(`<div>العنوان: <strong>${escapeHtml(state.extra.shippingAddress)}</strong></div>`);
+                if (state.extra.receiverName || state.extra.receiverPhone) metaLines.push(`<div>المستلم: <strong>${escapeHtml(state.extra.receiverName)} ${escapeHtml(state.extra.receiverPhone)}</strong></div>`);
+                if (state.extra.driverOrCarrier) metaLines.push(`<div>الشحن / السائق: <strong>${escapeHtml(state.extra.driverOrCarrier)}</strong></div>`);
+                if (state.extra.packagesCount) metaLines.push(`<div>عدد الطرود: <strong>${escapeHtml(state.extra.packagesCount)}</strong></div>`);
+            }
+            const extraMeta = el('out-extra-meta');
+            extraMeta.innerHTML = metaLines.join('');
+            extraMeta.style.display = metaLines.length ? 'block' : 'none';
+
+            // Technical specs
+            const specsBox = el('out-specs-box');
+            if (state.docType === 'job_order' && state.extra.specs) {
+                el('out-specs').textContent = state.extra.specs;
+                specsBox.style.display = 'block';
+            } else {
+                specsBox.style.display = 'none';
+            }
+
+            // Hide / Show Bank & QR
+            el('out-bank-block').style.display = state.showBank ? 'inline-block' : 'none';
+            el('qr-bank-wrap').style.display = state.showBank ? 'block' : 'none';
+
+            // Hide / Show Prices
+            const hidePrices = !!state.hidePrices;
+            el('th-price').style.display = hidePrices ? 'none' : '';
+            el('th-desc').style.width = hidePrices ? '71%' : '52%';
+            el('out-totals-wrap').style.display = hidePrices ? 'none' : 'flex';
+            el('out-vat-note').style.display = (!hidePrices && state.vatInclusive) ? 'block' : 'none';
+
+            // Dynamic Table Rows
+            const tbody = el('out-items-tbody');
+            tbody.innerHTML = '';
+            let subtotalExclVat = 0;
+
+            if (!state.items.length) {
+                tbody.innerHTML = `<tr><td colspan="${hidePrices ? 4 : 5}" style="text-align:center; padding:28px; color:#94a3b8; font-weight:700;">لا توجد بنود مضافة بعد</td></tr>`;
+            } else {
+                state.items.forEach((item, idx) => {
+                    const rawTotal = parseFloat(item.totalPrice);
+                    const qNum = parseFloat(item.qty);
+                    const uNum = parseFloat(item.unitPrice);
+                    const lineEntered = !isNaN(rawTotal) ? rawTotal : ((!isNaN(qNum) && !isNaN(uNum)) ? qNum * uNum : 0);
+                    const lineExcl = state.vatInclusive ? lineEntered / 1.15 : lineEntered;
+                    subtotalExclVat += lineExcl;
+                    const hasPrice = lineEntered > 0 || item.totalPrice !== '' || item.unitPrice !== '';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="text-align:center; color:#64748b; font-weight:700;">${idx + 1}</td>
+                        <td style="line-height:1.5;">${escapeHtml(item.desc).replace(/\n/g, '<br>')}</td>
+                        <td style="text-align:center; color:#475569;">${escapeHtml(item.unit)}</td>
+                        <td style="text-align:center; font-weight:800; color:#0a364c;">${escapeHtml(item.qty)}</td>
+                        ${hidePrices ? '' : `<td style="text-align:left; font-weight:800; color:#0a364c; direction:ltr;">${hasPrice ? formatMoney(lineExcl) : ''}</td>`}
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const vatAmount = subtotalExclVat * 0.15;
+            el('out-subtotal').textContent = `${formatMoney(subtotalExclVat)} SAR`;
+            el('out-vat').textContent = `${formatMoney(vatAmount)} SAR`;
+            el('out-grand-total').textContent = `${formatMoney(subtotalExclVat + vatAmount)} SAR`;
+
+            // Stamp
+            if (state.stampDataUrl) {
+                el('custom-stamp-img').src = state.stampDataUrl;
+                el('btn-reset-stamp').classList.remove('hidden');
+                el('stamp-helper-text').textContent = 'يمكنك سحب الختم وتحريكه في الصفحة فقط.';
+                outStamp.style.display = state.showStamp !== false ? 'block' : 'none';
+                outStamp.style.left = `${state.stampX ?? 95}px`;
+                outStamp.style.top = `${state.stampY ?? 680}px`;
+                outStamp.style.width = '185px';
+                outStamp.style.transform = 'rotate(-14deg)';
+            } else {
+                el('custom-stamp-img').removeAttribute('src');
+                el('btn-reset-stamp').classList.add('hidden');
+                outStamp.style.display = 'none';
+            }
+
+            renderDesignImages();
+            refreshQrCodes();
+            setTimeout(adjustPreviewScale, 20);
+        }
+
+        // Responsive Scaling & Zoom
+        let manualZoom = null;
+        function adjustPreviewScale() {
+            const wrapper = el('a4-wrapper'), scaler = el('quotation-scaler'), paper = el('quotation-paper');
+            if (!wrapper || !scaler || !paper) return;
+            const avail = wrapper.clientWidth - 16;
+            const fit = avail < 794 ? Math.max(0.32, avail / 794) : 1;
+            const sc = manualZoom !== null ? manualZoom : fit;
+            scaler.style.transform = `scale(${sc})`;
+            wrapper.style.height = `${Math.ceil((paper.offsetHeight || 1123) * sc) + 40}px`;
+            el('preview-scale-badge').textContent = `${Math.round(sc * 100)}%`;
+        }
+        function adjustZoom(delta) {
+            const avail = el('a4-wrapper').clientWidth - 16;
+            const cur = manualZoom !== null ? manualZoom : (avail < 794 ? Math.max(0.32, avail / 794) : 1);
+            manualZoom = Math.min(1.5, Math.max(0.35, Number((cur + delta).toFixed(2))));
+            adjustPreviewScale();
+        }
+        function resetZoomFit() { manualZoom = null; adjustPreviewScale(); }
+
+        function scrollToSection(id, btn) {
+            document.querySelectorAll('.nav-tab').forEach(t => {
+                t.classList.remove('bg-[#0a364c]', 'text-white');
+                t.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            if (btn) { btn.classList.add('bg-[#0a364c]', 'text-white'); btn.classList.remove('text-slate-600', 'hover:bg-slate-100'); }
+            const target = el(id); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function switchMobileView(mode) {
+            if (mode === 'preview') {
+                el('editor-panel').classList.add('hidden', 'xl:block');
+                el('preview-panel').classList.remove('hidden');
+                el('mob-nav-preview').className = 'bg-[#0a364c] text-white text-xs font-bold py-2.5 rounded-xl transition';
+                el('mob-nav-editor').className = 'bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition';
+                setTimeout(adjustPreviewScale, 60);
+            } else {
+                el('preview-panel').classList.add('hidden', 'xl:flex');
+                el('editor-panel').classList.remove('hidden');
+                el('mob-nav-editor').className = 'bg-[#0a364c] text-white text-xs font-bold py-2.5 rounded-xl transition';
+                el('mob-nav-preview').className = 'bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition';
+            }
+        }
+
+        // Event Bindings
+        function bindInputEvents() {
+            const direct = [
+                ['input-date', 'date'], ['input-quote-no', 'quoteNo'], ['input-customer', 'customer'],
+                ['input-customer-phone', 'customerPhone'], ['input-sales', 'sales'],
+                ['input-whatsapp', 'whatsapp'], ['input-sign', 'sign'], ['input-terms', 'terms']
+            ];
+            direct.forEach(([id, key]) => {
+                el(id).addEventListener('input', () => { state[key] = el(id).value; saveDraft(); updatePreview(); });
+            });
+
+            const extra = [
+                ['input-reference-no', 'referenceNo'], ['input-customer-tax-no', 'customerTaxNo'],
+                ['input-delivery-date', 'deliveryDate'], ['input-specs', 'specs'],
+                ['input-shipping-address', 'shippingAddress'], ['input-receiver-name', 'receiverName'],
+                ['input-receiver-phone', 'receiverPhone'], ['input-driver', 'driverOrCarrier'],
+                ['input-packages', 'packagesCount']
+            ];
+            extra.forEach(([id, key]) => {
+                el(id).addEventListener('input', () => { state.extra[key] = el(id).value; saveDraft(); updatePreview(); });
+            });
+
+            el('input-watermark').addEventListener('change', () => { state.watermark = el('input-watermark').value; saveDraft(); updatePreview(); });
+            el('toggle-hide-prices').addEventListener('change', () => { state.hidePrices = el('toggle-hide-prices').checked; el('wrap-vat-inclusive').classList.toggle('hidden', !!state.hidePrices); saveDraft(); updatePreview(); });
+            el('toggle-vat-inclusive').addEventListener('change', () => { state.vatInclusive = el('toggle-vat-inclusive').checked; saveDraft(); updatePreview(); });
+            el('toggle-show-bank').addEventListener('change', () => { state.showBank = el('toggle-show-bank').checked; saveDraft(); updatePreview(); });
+            el('toggle-stamp').addEventListener('change', () => { state.showStamp = el('toggle-stamp').checked; saveDraft(); updatePreview(); });
+        }
+
+        // Export High-Res Image
+        async function renderDocumentCanvas() {
+            if (document.fonts && document.fonts.ready) await document.fonts.ready;
+            const paper = el('quotation-paper');
+            return html2canvas(paper, {
+                scale: 2.5,
+                useCORS: true,
+                backgroundColor: '#ffffff',
+                width: 794,
+                windowWidth: 1200,
+                scrollX: 0,
+                scrollY: 0,
+                onclone: (doc) => {
+                    const w = doc.getElementById('a4-wrapper'), s = doc.getElementById('quotation-scaler'), p = doc.getElementById('quotation-paper');
+                    if (w) { w.style.height = 'auto'; w.style.padding = '0'; w.style.overflow = 'visible'; }
+                    if (s) { s.style.transform = 'none'; s.style.transition = 'none'; }
+                    if (p) { p.style.width = '794px'; p.style.boxShadow = 'none'; p.style.margin = '0'; p.classList.add('exporting'); }
+                }
+            });
+        }
+
+        async function shareImageToWhatsApp() {
+            try {
+                showToast('جاري تجهيز الصورة للمشاركة المباشرة...');
+                const canvas = await renderDocumentCanvas();
+                const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
+                const safeNo = (state.quoteNo || 'luluat').replace(/[^\w\-]/g, '_');
+                const fileName = `${cfg.filePrefix}-${safeNo}.jpg`;
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+                const file = new File([blob], fileName, { type: 'image/jpeg' });
+                const shareText = `${cfg.ar} رقم: ${state.quoteNo || '—'}\n${state.customer ? 'العميل: ' + state.customer : ''}\nشركة لؤلؤة الطباعة`;
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: `${cfg.ar} - لؤلؤة الطباعة`,
+                        text: shareText,
+                        files: [file]
+                    });
+                    saveToHistory();
+                    showToast('تم فتح قائمة المشاركة بنجاح!');
+                } else {
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = URL.createObjectURL(blob);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                    saveToHistory();
+                    showToast('متصفحك لا يدعم المشاركة المباشرة للصور — تم حفظ الصورة تلقائياً لإرسالها في واتساب.');
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                console.error(err);
+                showToast('حدث خطأ أثناء تجهيز المشاركة.');
+            }
+        }
+
+        async function downloadAsImage(format = 'jpeg') {
+            try {
+                showToast('جاري تجهيز الصورة عالية الدقة...');
+                const canvas = await renderDocumentCanvas();
+                const ext = format === 'jpeg' ? 'jpg' : format;
+                const mime = format === 'jpeg' ? 'image/jpeg' : (format === 'webp' ? 'image/webp' : 'image/png');
+                const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
+                const safeNo = (state.quoteNo || 'luluat').replace(/[^\w\-]/g, '_');
+                const link = document.createElement('a');
+                link.download = `${cfg.filePrefix}-${safeNo}.${ext}`;
+                link.href = format === 'png' ? canvas.toDataURL('image/png') : canvas.toDataURL(mime, 0.92);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                saveToHistory();
+                showToast(`تم تنزيل ${cfg.ar} بصيغة ${ext.toUpperCase()} بنجاح!`);
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء تصدير الصورة.');
+            }
+        }
+
+        window.addEventListener('resize', adjustPreviewScale);
+        window.addEventListener('load', () => {
+            openErpDb().catch(() => {});
+            applyStateToInputs();
+            bindInputEvents();
+            renderEditorRows();
+            updatePreview();
+            setTimeout(adjustPreviewScale, 150);
+        });
+    </script>
+</body>
+</html>
