@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="luluahpress">
     <link rel="manifest" href="./manifest.json">
-    <title>luluahpress — نظام إدارة الأوردرات والمهام</title>
+    <title>luluahpress — نظام إدارة الطلبات والمهام</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Cairo -->
@@ -68,12 +68,28 @@
                         <circle cx="60" cy="60" r="24" fill="#f7f4f6"/>
                     </svg>
                     <div>
-                        <h1 class="text-sm sm:text-base font-extrabold leading-tight">luluahpress — الأوردرات</h1>
+                        <h1 class="text-sm sm:text-base font-extrabold leading-tight">luluahpress — الطلبات</h1>
                         <p class="text-[10.5px] text-white/75">نظام لؤلؤة الطباعة (Order-Centric)</p>
                     </div>
                 </div>
                 <button type="button" onclick="createNewOrder()" class="sm:hidden bg-[#00a0dc] hover:bg-[#0284c7] text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow transition shrink-0">
-                    + أوردر جديد
+                    + طلب جديد
+                </button>
+            </div>
+
+            <!-- Row 2 on mobile: Action buttons comfortably spaced -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button type="button" id="btn-back-list" onclick="showOrdersListView()" class="hidden bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-white/20 transition">
+                    ← قائمة الطلبات
+                </button>
+                <button type="button" onclick="openDispatchModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl shadow transition">
+                    كشف الشحن
+                </button>
+                <button type="button" onclick="openReportsModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl shadow transition">
+                    التقارير
+                </button>
+                <button type="button" onclick="createNewOrder()" class="hidden sm:flex bg-[#00a0dc] hover:bg-[#0284c7] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition items-center gap-1">
+                    <span>+ طلب جديد</span>
                 </button>
             </div>
 
@@ -103,7 +119,7 @@
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4 space-y-3">
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <div class="relative flex-1">
-                        <input type="text" id="search-orders" oninput="renderOrdersList()" placeholder="ابحث برقم الأوردر، اسم العميل، جوال، أو رقم تعميد (PO)..." class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0a364c]/25">
+                        <input type="text" id="search-orders" oninput="renderOrdersList()" placeholder="ابحث برقم الطلب، اسم العميل، جوال، أو رقم تعميد (PO)..." class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0a364c]/25">
                         <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.65a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
@@ -130,10 +146,10 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
                     </svg>
                 </div>
-                <p class="text-sm font-extrabold text-[#0a364c]">لا توجد أوردرات مطابقة</p>
-                <p class="text-xs text-slate-500">ابدأ بإنشاء أول أوردر لإدارة بياناته، ملفات الطباعة، الشحن، والسندات.</p>
+                <p class="text-sm font-extrabold text-[#0a364c]">لا توجد طلبات مطابقة</p>
+                <p class="text-xs text-slate-500">ابدأ بإنشاء أول طلب لإدارة بياناته، ملفات الطباعة، الشحن، والسندات.</p>
                 <button type="button" onclick="createNewOrder()" class="bg-[#0a364c] hover:bg-[#0e4a67] text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow transition">
-                    + إنشاء أول أوردر
+                    + إنشاء أول طلب
                 </button>
             </div>
         </section>
@@ -224,6 +240,13 @@
                                     <option value="المندوب والشحن">المندوب والشحن</option>
                                 </select>
                             </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ التسليم المطلوب</label>
+                                <input type="text" id="ord-due-date" oninput="syncField('dueDate', this.value)" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" placeholder="2026/12/30">
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- 2. Order Items (with bidirectional Unit Price <-> Total Price + Presets + Thumbnail) -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
@@ -346,7 +369,7 @@
 
                     <!-- Linked Documents Summary (Includes Shipping Label) -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
-                        <h2 class="text-sm font-extrabold text-[#0a364c] border-b border-slate-100 pb-2">السندات المرتبطة بالأوردر</h2>
+                        <h2 class="text-sm font-extrabold text-[#0a364c] border-b border-slate-100 pb-2">السندات المرتبطة بالطلب</h2>
                         <div id="ord-docs-summary" class="space-y-1.5 text-xs"></div>
                         <p class="text-[10.5px] text-slate-400 pt-1 border-t border-slate-100">اضغط على «معاينة / تصدير» بجانب أي سند لطباعته أو مشاركته كصورة مع QR.</p>
                     </div>
@@ -425,7 +448,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <div>
                     <h3 class="text-sm font-extrabold text-emerald-800">كشف التجميع والشحن اليومي (Dispatch Manifest)</h3>
-                    <p class="text-[11px] text-slate-500">يجمع كل الأوردرات التي حالتها «جاهز للشحن / التجميع» مرتبة حسب شركة الشحن.</p>
+                    <p class="text-[11px] text-slate-500">يجمع كل الطلبات التي حالتها «جاهز للشحن / التجميع» مرتبة حسب شركة الشحن.</p>
                 </div>
                 <button type="button" onclick="closeDispatchModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none">×</button>
             </div>
@@ -477,6 +500,36 @@
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#0a364c] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-[999]"></div>
 
     <script>
+        const el = (id) => document.getElementById(id);
+        let dbInstance = null;
+        let allOrdersCache = [];
+        let currentOrder = null;
+        let activeFilterStatus = 'all';
+        let activeDocExportName = 'document';
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = el('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.style.opacity = '1';
+            t.style.pointerEvents = 'auto';
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.style.opacity = '0';
+                t.style.pointerEvents = 'none';
+            }, 2600);
+        }
+
+        const DOC_META = {
+            quotation: { ar: 'عرض أسعار', en: 'QUOTATION', hidePrices: false, showBank: true },
+            invoice: { ar: 'فاتورة ضريبية', en: 'TAX INVOICE', hidePrices: false, showBank: true },
+            job_order: { ar: 'أمر تشغيل', en: 'JOB ORDER', hidePrices: true, showBank: false },
+            delivery_note: { ar: 'سند تسليم', en: 'DELIVERY NOTE', hidePrices: true, showBank: false },
+            shipping_label: { ar: 'سند شحن', en: 'SHIPPING LABEL', hidePrices: true, showBank: false },
+            vendor_po: { ar: 'أمر شراء مورد', en: 'PURCHASE ORDER', hidePrices: false, showBank: false }
+        };
+
         const DB_NAME = 'luluahpress_orders_db';
         const DB_VERSION = 1;
         const ORDERS_STORE = 'orders';
@@ -670,7 +723,7 @@
             await putOrder(ord);
             allOrdersCache.unshift(ord);
             openOrder(ord.orderId);
-            showToast(`تم إنشاء الأوردر ${ord.orderId} ✅`);
+            showToast(`تم إنشاء الطلب ${ord.orderId} ✅`);
         }
 
         function openOrder(orderId) {
@@ -701,11 +754,11 @@
             const banner = el('order-alert-banner');
             if (o.status === 'on_hold') {
                 banner.className = 'rounded-2xl p-3.5 border text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 shadow-sm bg-orange-50 border-orange-300 text-orange-900';
-                banner.innerHTML = '<span>⚠️ توقف عن الطباعة فوراً (HOLD) — هذا الأوردر موقوف مؤقتاً بسبب تعديل.</span>';
+                banner.innerHTML = '<span>⚠️ توقف عن الطباعة فوراً (HOLD) — هذا الطلب موقوف مؤقتاً بسبب تعديل.</span>';
                 banner.classList.remove('hidden');
             } else if (o.status === 'cancelled') {
                 banner.className = 'rounded-2xl p-3.5 border text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 shadow-sm bg-red-600 border-red-700 text-white';
-                banner.innerHTML = '<span>⛔ تم إلغاء هذا الأوردر نهائياً (CANCELLED) — يُمنع التنفيذ أو الطباعة.</span>';
+                banner.innerHTML = '<span>⛔ تم إلغاء هذا الطلب نهائياً (CANCELLED) — يُمنع التنفيذ أو الطباعة.</span>';
                 banner.classList.remove('hidden');
             } else { banner.classList.add('hidden'); }
 
@@ -867,7 +920,7 @@
 
         function claimCurrentOrder() {
             if (!currentOrder) return;
-            if (currentOrder.status === 'cancelled') { showToast('لا يمكن استلام أوردر ملغي.'); return; }
+            if (currentOrder.status === 'cancelled') { showToast('لا يمكن استلام طلب ملغي.'); return; }
             const name = prompt('أدخل اسمك لتسجيل استلام المهمة:', currentOrder.assignee || '');
             if (name === null) return;
             const clean = name.trim() || 'موظف';
@@ -887,16 +940,16 @@
                 if (idx >= 0) allOrdersCache[idx] = JSON.parse(JSON.stringify(currentOrder));
                 else allOrdersCache.unshift(JSON.parse(JSON.stringify(currentOrder)));
                 el('detail-updated-at').textContent = formatDateTimeShort(currentOrder.updatedAt);
-                if (showMsg) showToast('تم حفظ بيانات الأوردر بنجاح.');
+                if (showMsg) showToast('تم حفظ بيانات الطلب بنجاح.');
             } catch (e) { if (showMsg) showToast('حدث خطأ أثناء الحفظ.'); }
         }
 
         async function deleteCurrentOrder() {
             if (!currentOrder) return;
-            if (!confirm(`هل تريد حذف الأوردر ${currentOrder.orderId}؟`)) return;
+            if (!confirm(`هل تريد حذف الطلب ${currentOrder.orderId}؟`)) return;
             currentOrder.deleted = true; currentOrder.deletedAt = Date.now();
             await putOrder(currentOrder);
-            showToast('تم حذف الأوردر.');
+            showToast('تم حذف الطلب.');
             showOrdersListView();
         }
 
@@ -1217,7 +1270,7 @@
 
         function triggerReverseDirective(targetStatus) {
             if (!currentOrder) return;
-            const reason = prompt(targetStatus === 'on_hold' ? 'اكتب سبب الإيقاف المؤقت للتشغيل (HOLD):' : 'اكتب سبب الإلغاء النهائي للأوردر (CANCEL):', '');
+            const reason = prompt(targetStatus === 'on_hold' ? 'اكتب سبب الإيقاف المؤقت للتشغيل (HOLD):' : 'اكتب سبب الإلغاء النهائي للطلب (CANCEL):', '');
             if (reason === null) return;
             currentOrder.status = targetStatus;
             const label = targetStatus === 'on_hold' ? 'إيقاف مؤقت (HOLD)' : 'إلغاء نهائي (CANCELLED)';
@@ -1238,14 +1291,14 @@
             const encoded = encodeBase64Unicode(JSON.stringify(packet));
             const baseUrl = window.location.protocol.startsWith('http') ? window.location.href.split('#')[0] : APP_PUBLIC_URL;
             const targetUrl = `${baseUrl}#data=${encodeURIComponent(encoded)}`;
-            const caption = `${actionType} إلى ${targetDept}\nالأوردر: ${currentOrder.orderId}${currentOrder.customer ? ' — ' + currentOrder.customer : ''}${noteText ? '\n' + noteText : ''}`;
+            const caption = `${actionType} إلى ${targetDept}\nالطلب: ${currentOrder.orderId}${currentOrder.customer ? ' — ' + currentOrder.customer : ''}${noteText ? '\n' + noteText : ''}`;
             return { packetId, exportedAt, actionType, targetDept, noteText, targetUrl, caption };
         }
 
         function shareOrderLinkOnly() {
             if (!currentOrder) return;
             const { packetId, exportedAt, actionType, targetDept, noteText, targetUrl, caption } = buildCurrentPacketObj();
-            const waText = `${caption}\n\nاضغط لفتح الأوردر في luluahpress:\n${targetUrl}`;
+            const waText = `${caption}\n\nاضغط لفتح الطلب في luluahpress:\n${targetUrl}`;
             currentOrder.currentDept = targetDept;
             addNoteEntry(`${actionType} ← ${targetDept}${noteText ? ': ' + noteText : ''}`, false);
             if (!Array.isArray(currentOrder.seenPackets)) currentOrder.seenPackets = [];
@@ -1315,7 +1368,7 @@
             let packet;
             try { packet = JSON.parse(decodeBase64Unicode(decodeURIComponent(hash.slice(6)))); } catch (e) { showToast('تعذرت قراءة رابط المهمة الوارد.'); return; }
             const incoming = packet && packet.order ? packet.order : packet;
-            if (!incoming || !incoming.orderId) { showToast('بيانات الأوردر في الرابط غير صالحة.'); return; }
+            if (!incoming || !incoming.orderId) { showToast('بيانات الطلب في الرابط غير صالحة.'); return; }
             const packetId = packet.packetId || ('PKT-' + (packet.exportedAt || Date.now()));
             const exportedAt = packet.exportedAt || incoming.updatedAt || Date.now();
             const actionType = packet.actionType || 'توجيه مهمة';
@@ -1327,19 +1380,19 @@
                 incoming.seenPackets = Array.isArray(incoming.seenPackets) ? incoming.seenPackets : [];
                 if (!incoming.seenPackets.some(p => p.packetId === packetId)) incoming.seenPackets.push({ packetId, exportedAt, actionType });
                 await putOrder(incoming); await fetchAllOrders(); openOrder(incoming.orderId);
-                showToast(`تم استلام وإضافة أوردر جديد: ${incoming.orderId} ✅`); return;
+                showToast(`تم استلام وإضافة طلب جديد: ${incoming.orderId} ✅`); return;
             }
             const seenList = Array.isArray(existing.seenPackets) ? existing.seenPackets : [];
             const hdr = el('packet-modal-header'), body = el('packet-modal-body'), acts = el('packet-modal-actions');
             if (seenList.some(p => p.packetId === packetId)) {
                 hdr.className = 'flex items-center gap-2 text-sm font-extrabold pb-2 border-b border-amber-200 text-amber-800';
                 hdr.innerHTML = '<span>⚠️ تم فتح هذه الرسالة سابقاً</span>';
-                body.innerHTML = `<p>لقد سبق وفتحت هذه الرسالة تماماً للأوردر <strong dir="ltr">${escapeHtml(existing.orderId)}</strong> بتاريخ <strong dir="ltr">${formatDateTimeShort(exportedAt)}</strong> — لا يوجد أي جديد فيها.</p>`;
+                body.innerHTML = `<p>لقد سبق وفتحت هذه الرسالة تماماً للطلب <strong dir="ltr">${escapeHtml(existing.orderId)}</strong> بتاريخ <strong dir="ltr">${formatDateTimeShort(exportedAt)}</strong> — لا يوجد أي جديد فيها.</p>`;
                 acts.innerHTML = `<button type="button" onclick="closePacketModal(); openOrder('${escapeHtml(existing.orderId)}');" class="bg-[#0a364c] hover:bg-[#0e4a67] text-white text-xs font-bold px-4 py-2 rounded-xl">فتح نسختي الحالية</button>`;
                 el('packet-modal').classList.remove('hidden'); return;
             }
-            hdr.className = 'flex items-center gap-2 text-sm font-extrabold pb-2 border-b border-purple-200 text-purple-900';
-            hdr.innerHTML = `<span>🔔 تحديث جديد للأوردر <span dir="ltr">${escapeHtml(existing.orderId)}</span></span>`;
+            hdr.className = 'flex items-center gap-2 text-sm font-extrabold pb-2 border-purple-200 text-purple-900';
+            hdr.innerHTML = `<span>🔔 تحديث جديد للطلب <span dir="ltr">${escapeHtml(existing.orderId)}</span></span>`;
             body.innerHTML = `<p>نوع التوجيه: <strong>${escapeHtml(actionType)}</strong></p><p>تاريخ الإرسال: <strong dir="ltr">${formatDateTimeShort(exportedAt)}</strong></p>${noteText ? `<p class="bg-purple-50 border border-purple-200 rounded-xl p-2.5"><strong>الرسالة:</strong> ${escapeHtml(noteText)}</p>` : ''}`;
             acts.innerHTML = `<button type="button" onclick="closePacketModal(); openOrder('${escapeHtml(existing.orderId)}');" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl">فتح نسختي فقط</button><button type="button" id="btn-merge-incoming-packet" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">دمج التحديث الآن</button>`;
             el('btn-merge-incoming-packet').onclick = async () => {
@@ -1440,6 +1493,11 @@
             const watermarkText = o.status === 'cancelled' ? 'ملغي / CANCELLED' : (o.status === 'on_hold' ? 'موقوف مؤقتاً / HOLD' : '');
             const poLine = (o.customerPO && o.customerPO.number) ? `<div>رقم تعميد العميل (PO): <strong dir="ltr">${escapeHtml(o.customerPO.number)}</strong></div>` : '';
             const taxLine = (docType === 'invoice' && o.customerTaxNo) ? `<div>الرقم الضريبي: <strong dir="ltr">${escapeHtml(o.customerTaxNo)}</strong></div>` : '';
+            const shippingHtml = (docType === 'delivery_note') ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 12px;font-size:11.5px;line-height:1.7;"><strong>بيانات الشحن:</strong> ${escapeHtml(sh.city || '—')} | شركة الشحن: <strong>${escapeHtml(sh.carrier || '—')}</strong> | المستلم: <strong>${escapeHtml(sh.receiverName || o.customer || '—')}</strong> (<span dir="ltr">${escapeHtml(sh.receiverPhone || o.customerPhone || '—')}</span>) | الطرود: <strong>${escapeHtml(sh.packagesCount || '1')}</strong></div>` : '';
+            const filesList = Array.isArray(o.printFiles) ? o.printFiles : [];
+            const filesHtml = (docType === 'job_order' && filesList.length) ? `<div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:9px 12px;font-size:11.5px;"><div style="font-weight:800;color:#581c87;margin-bottom:4px;">ملفات الطباعة والتصميم:</div>${filesList.map((f, i) => `<div style="margin-bottom:3px;"><strong>${i + 1}. ${escapeHtml(f.title || 'ملف')}</strong> — ${f.source === 'link' ? 'رابط خارجي' : 'مرفق في الواتساب'}${f.fileName ? ` (<span dir="ltr">${escapeHtml(f.fileName)}</span>)` : ''}${f.instructions ? ` — ${escapeHtml(f.instructions)}` : ''}</div>`).join('')}</div>` : '';
+
+            el('doc-paper').innerHTML = `
                 ${watermarkText ? `<div style="position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-20deg);font-size:48px;font-weight:800;color:#dc2626;opacity:0.12;border:5px solid #dc2626;padding:8px 24px;border-radius:14px;pointer-events:none;white-space:nowrap;">${watermarkText}</div>` : ''}
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0a364c;padding-bottom:14px;">
                     <div>
@@ -1453,7 +1511,7 @@
                         </div>
                         <div style="font-size:11px;margin-top:8px;line-height:1.7;">
                             <div>الرقم: <strong dir="ltr">${escapeHtml(docNo)}</strong></div>
-                            <div>الأوردر: <strong dir="ltr">${escapeHtml(o.orderId)}</strong></div>
+                            <div>الطلب: <strong dir="ltr">${escapeHtml(o.orderId)}</strong></div>
                             <div>التاريخ: <strong dir="ltr">${formatDateTimeShort(Date.now()).split(' ')[0]}</strong></div>
                         </div>
                     </div>
@@ -1531,7 +1589,7 @@
         // Dispatch Manifest & Reports
         function buildDispatchManifestText() {
             const ready = allOrdersCache.filter(o => o.status === 'ready_dispatch');
-            if (!ready.length) return 'لا توجد أوردرات بحالة «جاهز للشحن / التجميع» حالياً.';
+            if (!ready.length) return 'لا توجد طلبات بحالة «جاهز للشحن / التجميع» حالياً.';
             const groups = {};
             ready.forEach(o => { const c = ((o.shipping && o.shipping.carrier) || 'غير محدد').trim() || 'غير محدد'; (groups[c] = groups[c] || []).push(o); });
             let txt = `📦 كشف التجميع والشحن — luluahpress\nالتاريخ: ${formatDateTimeShort(Date.now())}\nالإجمالي: ${ready.length} طلب\n`;
@@ -1545,7 +1603,7 @@
             await fetchAllOrders();
             const ready = allOrdersCache.filter(o => o.status === 'ready_dispatch');
             const body = el('dispatch-manifest-body');
-            if (!ready.length) { body.innerHTML = '<div class="text-center py-10 text-slate-400 border border-dashed border-slate-200 rounded-xl">لا توجد أوردرات بحالة «جاهز للشحن / التجميع» حالياً.</div>'; }
+            if (!ready.length) { body.innerHTML = '<div class="text-center py-10 text-slate-400 border border-dashed border-slate-200 rounded-xl">لا توجد طلبات بحالة «جاهز للشحن / التجميع» حالياً.</div>'; }
             else {
                 const groups = {};
                 ready.forEach(o => { const c = ((o.shipping && o.shipping.carrier) || 'غير محدد').trim() || 'غير محدد'; (groups[c] = groups[c] || []).push(o); });
@@ -1565,7 +1623,7 @@
                 if (o.status !== 'cancelled') (o.items || []).forEach(it => { const tp = parseFloat(it.totalPrice); totalExcl += !isNaN(tp) ? tp : ((parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0)); });
             });
             const vat = totalExcl * 0.15, grand = totalExcl + vat;
-            let txt = `📊 تقرير وجرد luluahpress\nالتاريخ: ${formatDateTimeShort(Date.now())}\nإجمالي الأوردرات: ${allOrdersCache.length}\nالمبيعات (قبل الضريبة): ${totalExcl.toFixed(2)} SAR\nالضريبة (15%): ${vat.toFixed(2)} SAR\nالإجمالي الكلي: ${grand.toFixed(2)} SAR\n\nتوزيع الحالات:\n`;
+            let txt = `📊 تقرير وجرد luluahpress\nالتاريخ: ${formatDateTimeShort(Date.now())}\nإجمالي الطلبات: ${allOrdersCache.length}\nالمبيعات (قبل الضريبة): ${totalExcl.toFixed(2)} SAR\nالضريبة (15%): ${vat.toFixed(2)} SAR\nالإجمالي الكلي: ${grand.toFixed(2)} SAR\n\nتوزيع الحالات:\n`;
             Object.entries(ORDER_STATUSES).forEach(([k, m]) => { if (statusCounts[k] > 0) txt += `• ${m.label}: ${statusCounts[k]}\n`; });
             return txt;
         }
@@ -1578,7 +1636,7 @@
                 if (o.status !== 'cancelled') (o.items || []).forEach(it => { const tp = parseFloat(it.totalPrice); totalExcl += !isNaN(tp) ? tp : ((parseFloat(it.qty) || 0) * (parseFloat(it.unitPrice) || 0)); });
             });
             const vat = totalExcl * 0.15, grand = totalExcl + vat;
-            el('reports-body').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center"><div class="text-[11px] text-slate-500 font-bold">قبل الضريبة</div><div dir="ltr" class="text-base font-extrabold text-[#0a364c] mt-1">${totalExcl.toFixed(2)}</div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center"><div class="text-[11px] text-slate-500 font-bold">الضريبة (15%)</div><div dir="ltr" class="text-base font-extrabold text-amber-700 mt-1">${vat.toFixed(2)}</div></div><div class="bg-indigo-600 text-white rounded-xl p-3 text-center"><div class="text-[11px] text-white/80 font-bold">الإجمالي الكلي (SAR)</div><div dir="ltr" class="text-base font-extrabold mt-1">${grand.toFixed(2)}</div></div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2"><div class="font-extrabold text-[#0a364c]">جرد الأوردرات حسب الحالة (الإجمالي: ${allOrdersCache.length})</div><div class="grid grid-cols-2 gap-2">${Object.entries(ORDER_STATUSES).map(([k, m]) => `<div class="bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-slate-700">${escapeHtml(m.label)}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${m.badge}">${statusCounts[k]}</span></div>`).join('')}</div></div>`;
+            el('reports-body').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center"><div class="text-[11px] text-slate-500 font-bold">قبل الضريبة</div><div dir="ltr" class="text-base font-extrabold text-[#0a364c] mt-1">${totalExcl.toFixed(2)}</div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center"><div class="text-[11px] text-slate-500 font-bold">الضريبة (15%)</div><div dir="ltr" class="text-base font-extrabold text-amber-700 mt-1">${vat.toFixed(2)}</div></div><div class="bg-indigo-600 text-white rounded-xl p-3 text-center"><div class="text-[11px] text-white/80 font-bold">الإجمالي الكلي (SAR)</div><div dir="ltr" class="text-base font-extrabold mt-1">${grand.toFixed(2)}</div></div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2"><div class="font-extrabold text-[#0a364c]">جرد الطلبات حسب الحالة (الإجمالي: ${allOrdersCache.length})</div><div class="grid grid-cols-2 gap-2">${Object.entries(ORDER_STATUSES).map(([k, m]) => `<div class="bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-slate-700">${escapeHtml(m.label)}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${m.badge}">${statusCounts[k]}</span></div>`).join('')}</div></div>`;
             el('reports-modal').classList.remove('hidden');
         }
         function closeReportsModal() { el('reports-modal').classList.add('hidden'); }
