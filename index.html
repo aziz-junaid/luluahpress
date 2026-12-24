@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام المستندات الموحد - شركة لؤلؤة الطباعة</title>
+    <meta name="theme-color" content="#0a364c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="luluahpress">
+    <link rel="manifest" href="./manifest.json">
+    <title>luluahpress — نظام المستندات الموحد - لؤلؤة الطباعة</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Cairo & Tajawal -->
@@ -252,7 +257,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm sm:text-base font-extrabold leading-tight">نظام المستندات الموحد — لؤلؤة الطباعة</h1>
+                    <h1 class="text-sm sm:text-base font-extrabold leading-tight">luluahpress — لؤلؤة الطباعة</h1>
                     <p class="text-[11px] text-white/75">عرض سعر · فاتورة · أمر شراء · أمر تشغيل · سند تسليم</p>
                 </div>
             </div>
@@ -262,6 +267,7 @@
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.2-4.96-4.39-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.9 2.16.07.14.12.31.02.51-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
                     <span>مشاركة واتساب</span>
                 </button>
+                <button type="button" onclick="copySmartShareLink()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">نسخ رابط ذكي</button>
                 <button type="button" onclick="shareDataTxt()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">مشاركة TXT</button>
                 <button type="button" onclick="downloadAsImage('jpeg')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -1005,7 +1011,6 @@
         function applyStateToInputs() {
             const cfg = DOC_TYPES[state.docType] || DOC_TYPES.quotation;
 
-            // Active doc type button styling
             document.querySelectorAll('.doc-type-btn').forEach((btn) => {
                 const isActive = btn.dataset.type === state.docType;
                 btn.className = isActive
@@ -1013,13 +1018,11 @@
                     : 'doc-type-btn text-[11px] font-bold py-2 px-1 rounded-xl border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
             });
 
-            // Dynamic labels
             if (el('label-customer')) el('label-customer').textContent = cfg.partyLabel;
             if (el('label-customer-phone')) el('label-customer-phone').textContent = cfg.phoneLabel;
             if (el('label-sales')) el('label-sales').textContent = cfg.salesLabel;
             if (el('label-sign')) el('label-sign').textContent = cfg.signLabel;
 
-            // Core inputs
             if (el('input-date')) el('input-date').value = state.date || '';
             if (el('input-quote-no')) el('input-quote-no').value = state.quoteNo || '';
             if (el('input-customer')) el('input-customer').value = state.customer || '';
@@ -1030,14 +1033,12 @@
             if (el('input-terms')) el('input-terms').value = state.terms || '';
             if (el('input-watermark')) el('input-watermark').value = state.watermark || '';
 
-            // Toggles
             if (el('toggle-hide-prices')) el('toggle-hide-prices').checked = !!state.hidePrices;
             if (el('wrap-vat-inclusive')) el('wrap-vat-inclusive').classList.toggle('hidden', !!state.hidePrices);
             if (el('toggle-vat-inclusive')) el('toggle-vat-inclusive').checked = !!state.vatInclusive;
             if (el('toggle-show-bank')) el('toggle-show-bank').checked = !!state.showBank;
             if (el('toggle-stamp')) el('toggle-stamp').checked = state.showStamp !== false;
 
-            // Extra fields values
             const ex = state.extra || {};
             if (el('input-reference-no')) el('input-reference-no').value = ex.referenceNo || '';
             if (el('input-customer-tax-no')) el('input-customer-tax-no').value = ex.customerTaxNo || '';
@@ -1049,7 +1050,6 @@
             if (el('input-driver')) el('input-driver').value = ex.driverOrCarrier || '';
             if (el('input-packages')) el('input-packages').value = ex.packagesCount || '';
 
-            // Extra fields visibility
             const showRef = ['invoice', 'po', 'job_order', 'delivery_note'].includes(state.docType);
             const showTax = state.docType === 'invoice';
             const showDelDate = ['po', 'job_order'].includes(state.docType);
@@ -1061,6 +1061,54 @@
             if (el('wrap-specs')) el('wrap-specs').classList.toggle('hidden', !showSpecs);
             if (el('wrap-shipping')) el('wrap-shipping').classList.toggle('hidden', !showShipping);
             if (el('extra-fields-wrap')) el('extra-fields-wrap').classList.toggle('hidden', !(showRef || showTax || showDelDate || showSpecs || showShipping));
+        }
+
+        // ========================
+        // Smart Shareable Link (#data=...)
+        // ========================
+        function encodeBase64Unicode(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+        function decodeBase64Unicode(b64) {
+            return decodeURIComponent(escape(atob(b64)));
+        }
+        async function copySmartShareLink() {
+            try {
+                const payload = buildExportPayload();
+                const encoded = encodeBase64Unicode(JSON.stringify(payload));
+                const baseUrl = window.location.href.split('#')[0];
+                const shareUrl = `${baseUrl}#data=${encodeURIComponent(encoded)}`;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(shareUrl);
+                    showToast('تم نسخ الرابط الذكي! أرسله في واتساب ليفتح المستند جاهزاً.');
+                } else {
+                    prompt('انسخ الرابط التالي لمشاركته عبر واتساب:', shareUrl);
+                }
+            } catch (e) {
+                showToast('تعذر إنشاء الرابط الذكي.');
+            }
+        }
+        function loadFromHashIfPresent() {
+            try {
+                const hash = window.location.hash || '';
+                if (!hash.startsWith('#data=')) return false;
+                const rawB64 = decodeURIComponent(hash.slice(6));
+                const parsed = JSON.parse(decodeBase64Unicode(rawB64));
+                const def = createDefaultState();
+                state = Object.assign(def, parsed, {
+                    id: parsed.id || def.id,
+                    extra: Object.assign(def.extra, parsed.extra || {}),
+                    stampDataUrl: state.stampDataUrl || '',
+                    designImages: state.designImages || []
+                });
+                saveDraft();
+                saveCurrentToDB(false);
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+                showToast('تم فتح المستند من الرابط الذكي بنجاح!');
+                return true;
+            } catch (e) {
+                return false;
+            }
         }
 
         // ========================
@@ -1103,7 +1151,7 @@
         const DB_NAME = 'luluat_print_erp_db';
         const DB_VERSION = 1;
         const STORE_NAME = 'documents';
-        const SOFT_DELETE_SIZE_LIMIT_BYTES = 10 * 1024 * 1024; // 10 MB auto-cleanup threshold
+        const SOFT_DELETE_SIZE_LIMIT_BYTES = 10 * 1024 * 1024;
         let erpDb = null;
         let currentDbTab = 'active';
 
@@ -1309,7 +1357,7 @@
                 const file = new File([JSON.stringify(payload, null, 2)], `luluat-backup-${stamp}.txt`, { type: 'text/plain' });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     await navigator.share({
-                        title: `نسخة احتياطية — لؤلؤة الطباعة (${records.length} سجل)`,
+                        title: `نسخة احتياطية — luluahpress (${records.length} سجل)`,
                         text: `ملف دمج ونسخ احتياطي لقاعدة بيانات لؤلؤة الطباعة بتاريخ ${stamp}`,
                         files: [file]
                     });
@@ -1486,7 +1534,6 @@
             showToast('تمت إضافة البند من القوالب الجاهزة.');
         }
 
-        // History / IndexedDB Modal
         function switchDbTab(tab) {
             currentDbTab = tab;
             el('db-tab-active').className = tab === 'active'
@@ -1561,11 +1608,13 @@
             } catch (e) {}
         }
 
-        // Export & Import JSON in .txt (v2)
         function buildExportPayload() {
             return {
                 format: 'luluat-document-v2',
                 exportedAt: new Date().toISOString(),
+                id: state.id,
+                parentId: state.parentId || '',
+                updatedAt: state.updatedAt || Date.now(),
                 docType: state.docType,
                 hidePrices: !!state.hidePrices,
                 showBank: !!state.showBank,
@@ -1988,7 +2037,6 @@
             el('out-terms').textContent = state.terms || '';
             el('out-whatsapp').textContent = state.whatsapp || DEFAULT_WHATSAPP;
 
-            // Watermark
             const wm = el('out-watermark');
             if (state.watermark) {
                 wm.textContent = state.watermark;
@@ -1998,7 +2046,6 @@
                 wm.style.display = 'none';
             }
 
-            // Extra metadata inside party card
             el('out-tax-row').style.display = (state.docType === 'invoice' && state.extra.customerTaxNo) ? 'block' : 'none';
             el('out-customer-tax-no').textContent = state.extra.customerTaxNo || '';
 
@@ -2019,7 +2066,6 @@
             extraMeta.innerHTML = metaLines.join('');
             extraMeta.style.display = metaLines.length ? 'block' : 'none';
 
-            // Technical specs
             const specsBox = el('out-specs-box');
             if (state.docType === 'job_order' && state.extra.specs) {
                 el('out-specs').textContent = state.extra.specs;
@@ -2028,18 +2074,15 @@
                 specsBox.style.display = 'none';
             }
 
-            // Hide / Show Bank & QR
             el('out-bank-block').style.display = state.showBank ? 'inline-block' : 'none';
             el('qr-bank-wrap').style.display = state.showBank ? 'block' : 'none';
 
-            // Hide / Show Prices
             const hidePrices = !!state.hidePrices;
             el('th-price').style.display = hidePrices ? 'none' : '';
             el('th-desc').style.width = hidePrices ? '71%' : '52%';
             el('out-totals-wrap').style.display = hidePrices ? 'none' : 'flex';
             el('out-vat-note').style.display = (!hidePrices && state.vatInclusive) ? 'block' : 'none';
 
-            // Dynamic Table Rows
             const tbody = el('out-items-tbody');
             tbody.innerHTML = '';
             let subtotalExclVat = 0;
@@ -2073,7 +2116,6 @@
             el('out-vat').textContent = `${formatMoney(vatAmount)} SAR`;
             el('out-grand-total').textContent = `${formatMoney(subtotalExclVat + vatAmount)} SAR`;
 
-            // Stamp
             if (state.stampDataUrl) {
                 el('custom-stamp-img').src = state.stampDataUrl;
                 el('btn-reset-stamp').classList.remove('hidden');
@@ -2138,7 +2180,6 @@
             }
         }
 
-        // Event Bindings
         function bindInputEvents() {
             const direct = [
                 ['input-date', 'date'], ['input-quote-no', 'quoteNo'], ['input-customer', 'customer'],
@@ -2167,7 +2208,6 @@
             el('toggle-stamp').addEventListener('change', () => { state.showStamp = el('toggle-stamp').checked; saveDraft(); updatePreview(); });
         }
 
-        // Export High-Res Image
         async function renderDocumentCanvas() {
             if (document.fonts && document.fonts.ready) await document.fonts.ready;
             const paper = el('quotation-paper');
@@ -2251,11 +2291,16 @@
         window.addEventListener('resize', adjustPreviewScale);
         window.addEventListener('load', () => {
             openErpDb().catch(() => {});
+            loadFromHashIfPresent();
             applyStateToInputs();
             bindInputEvents();
             renderEditorRows();
             updatePreview();
             setTimeout(adjustPreviewScale, 150);
+
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         });
     </script>
 </body>
