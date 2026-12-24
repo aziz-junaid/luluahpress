@@ -269,12 +269,10 @@
                 </button>
                 <button type="button" onclick="copySmartShareLink()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">نسخ رابط ذكي</button>
                 <button type="button" onclick="shareDataTxt()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">مشاركة TXT</button>
-                <button type="button" onclick="downloadAsImage('jpeg')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1">
+                <button type="button" onclick="downloadAsImage('webp')" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    <span>JPEG</span>
+                    <span>حفظ صورة</span>
                 </button>
-                <button type="button" onclick="downloadAsImage('webp')" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">WebP</button>
-                <button type="button" onclick="downloadAsImage('png')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-2 rounded-xl border border-white/20 transition">PNG</button>
                 <button type="button" onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-2 rounded-xl border border-white/20 transition">طباعة / PDF</button>
                 <button type="button" onclick="exportDataAsTxt()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">تصدير TXT</button>
                 <button type="button" onclick="openImportModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow transition">استيراد TXT</button>
@@ -2266,7 +2264,7 @@
             }
         }
 
-        async function downloadAsImage(format = 'jpeg') {
+        async function downloadAsImage(format = 'webp') {
             try {
                 showToast('جاري تجهيز الصورة عالية الدقة...');
                 const canvas = await renderDocumentCanvas();
@@ -2281,7 +2279,7 @@
                 link.click();
                 document.body.removeChild(link);
                 saveToHistory();
-                showToast(`تم تنزيل ${cfg.ar} بصيغة ${ext.toUpperCase()} بنجاح!`);
+                showToast(`تم حفظ ${cfg.ar} بصيغة ${ext.toUpperCase()} بنجاح!`);
             } catch (err) {
                 console.error(err);
                 showToast('حدث خطأ أثناء تصدير الصورة.');
