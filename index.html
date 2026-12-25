@@ -159,7 +159,7 @@
                     <button type="button" onclick="openRouteOrderModal('normal')" class="bg-purple-600 hover:bg-purple-700 text-white text-[11px] sm:text-xs font-extrabold px-3 py-2 rounded-xl shadow-sm transition">
                         توجيه مهمة (HTML)
                     </button>
-                    <button type="button" onclick="triggerReverseDirective('on_hold')" class="bg-orange-500 hover:bg-orange-600 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl shadow-sm transition">
+                    <button type="button" onclick="triggerReverseDirective('on_hold')" class="bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-300 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl shadow-sm transition">
                         إيقاف مؤقت
                     </button>
                     <button type="button" onclick="triggerReverseDirective('cancelled')" class="bg-red-600 hover:bg-red-700 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl shadow-sm transition">
@@ -167,9 +167,6 @@
                     </button>
                     <button type="button" onclick="claimCurrentOrder()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl shadow-sm transition">
                         ✓ استلام المهمة
-                    </button>
-                    <button type="button" onclick="saveCurrentOrder(true)" class="bg-[#0a364c] hover:bg-[#0e4a67] text-white text-[11px] sm:text-xs font-bold px-3 py-2 rounded-xl shadow-sm transition">
-                        حفظ
                     </button>
                     <button type="button" onclick="deleteCurrentOrder()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] sm:text-xs font-bold px-2.5 py-2 rounded-xl border border-rose-200 transition">
                         حذف
@@ -405,6 +402,48 @@
             </div>
         </section>
     </main>
+
+    <!-- Route Order Modal (HTML Packet / WhatsApp Link) -->
+    <div id="route-order-modal" class="hidden fixed inset-0 z-[125] bg-black/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="text-sm font-extrabold text-purple-900">توجيه الطلب / المهمة عبر واتساب</h3>
+                <button type="button" onclick="closeRouteOrderModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none">×</button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">يُرسل كامل بيانات الطلب المحدّثة مع بصمة فريدة (<code dir="ltr">packetId</code>) حتى يعرف المستلم نوع التعديل والرسالة التوضيحية قبل دمج التحديث.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">القسم المستهدف</label>
+                    <select id="route-target-dept" class="w-full text-xs border border-slate-300 bg-white rounded-xl px-2.5 py-2">
+                        <option value="الورشة والإنتاج">الورشة والإنتاج</option>
+                        <option value="التصميم وما قبل الطباعة">التصميم وما قبل الطباعة</option>
+                        <option value="المبيعات">المبيعات</option>
+                        <option value="المحاسبة">المحاسبة</option>
+                        <option value="المندوب والشحن">المندوب والشحن</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">نوع التوجيه</label>
+                    <select id="route-action-type" class="w-full text-xs border border-slate-300 bg-white rounded-xl px-2.5 py-2">
+                        <option value="توجيه مهمة جديدة">توجيه مهمة جديدة</option>
+                        <option value="تعديل بيانات الطلب">تعديل بيانات الطلب</option>
+                        <option value="استطراد / ملاحظة">استطراد / ملاحظة</option>
+                        <option value="إيقاف مؤقت (HOLD)">إيقاف مؤقت (HOLD)</option>
+                        <option value="إلغاء نهائي (CANCEL)">إلغاء نهائي (CANCEL)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الرسالة التوضيحية (ما المطلوب أو ما الذي تغيّر؟)</label>
+                <textarea id="route-note-text" rows="3" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-purple-400/30" placeholder="مثال: تم تعديل الكمية للبند الأول إلى 2000 حبة، يرجى اعتماد التعديل..."></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeRouteOrderModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl">إلغاء</button>
+                <button type="button" onclick="shareOrderLinkOnly()" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold px-3.5 py-2 rounded-xl">مشاركة رابط لواتساب</button>
+                <button type="button" onclick="sendOrderHtmlPacket()" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">إنشاء ملف HTML</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Quick Print Presets Modal -->
     <div id="presets-modal" class="hidden fixed inset-0 z-[125] bg-black/50 flex items-center justify-center p-4">
@@ -1302,7 +1341,6 @@
             const fileName = `${safeId}.html`;
             const file = new File([htmlContent], fileName, { type: 'text/html' });
 
-            // Call navigator.share synchronously before any await so mobile keeps user gesture
             const finalizeOrderState = () => {
                 currentOrder.currentDept = targetDept;
                 addNoteEntry(`${actionType} ← ${targetDept}${noteText ? ': ' + noteText : ''}`, false);
